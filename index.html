@@ -41,7 +41,7 @@ li:active{transform:scale(.98);box-shadow:0 1px 4px rgba(0,0,0,.08)}li.moving{op
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 </head>
 <body>
-<h1>🛒 Список покупок <span class="version">v1.7.6</span></h1>
+<h1>🛒 Список покупок <span class="version">v1.7.7</span></h1>
 <div style="display:flex;align-items:center;gap:10px;margin:10px 0 20px 0;">
   <div style="position:relative;flex-grow:1;max-width:250px;">
     <input id="searchInput" placeholder="🔍 Поиск..." oninput="render();toggleClear()" style="width:100%;padding:8px 30px 8px 10px;font-size:15px;border-radius:8px;border:1px solid #ccc;">
@@ -399,5 +399,19 @@ function setupSortable(){
 setupSortable();
 loadData();
 </script>
+
+<script>
+/* Офлайн-кэш интерфейса. API синхронизации Service Worker не перехватывает. */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(registration => {
+        registration.update().catch(() => {});
+      })
+      .catch(error => console.log("Не удалось включить офлайн-кэш интерфейса", error));
+  });
+}
+</script>
+
 </body>
 </html>
