@@ -129,6 +129,12 @@ function normalizeData_(source) {
     return list;
   });
 
+  // Если миграция v2 уже прошла в предыдущей сборке, исправляем её старое имя по умолчанию.
+  if (lists.length === 1 && lists[0].name === 'Список покупок') {
+    lists[0].name = 'Продукты';
+    changed = true;
+  }
+
   const result = {
     schemaVersion: SCHEMA_VERSION,
     revision: Number(data.revision) || 0,
