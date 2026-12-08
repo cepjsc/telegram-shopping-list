@@ -94,7 +94,7 @@ function normalizeData_(source) {
     const oldDone = Array.isArray(data.done) ? data.done : [];
     lists = [{
       id: Utilities.getUuid(),
-      name: 'Продукты',
+      name: 'Список покупок',
       icon: '🛒',
       order: 0,
       shops: [],
@@ -153,7 +153,7 @@ function normalizeItem_(item, index) {
 
 function applyLegacyUpdate_(current, incoming) {
   if (!current.lists.length) {
-    current.lists.push({ id: Utilities.getUuid(), name: 'Продукты', icon: '🛒', order: 0, shops: [], todo: [], done: [] });
+    current.lists.push({ id: Utilities.getUuid(), name: 'Список покупок', icon: '🛒', order: 0, shops: [], todo: [], done: [] });
   }
   const products = current.lists[0];
   products.todo = mergeLegacyItems_(incoming.todo, products.todo);
