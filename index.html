@@ -1,417 +1,262 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f5f7">
 <title>Список покупок</title>
 <style>
-body{font-family:Arial;background:linear-gradient(180deg,#f7f7f7,#eeeeee);padding:20px;max-width:600px;margin:0 auto}
-input[type="checkbox"]{width:18px;height:18px;cursor:pointer}
-@keyframes modalShow{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
-h1{text-align:center}ul{list-style:none;padding:0}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-li{animation:fadeIn .25s ease;background:white;padding:16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;border-radius:18px;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);transition:all .25s ease}
-li:active{transform:scale(.98);box-shadow:0 1px 4px rgba(0,0,0,.08)}li.moving{opacity:.5;transform:translateY(10px)}li:hover{transform:translateY(-2px)}
-.leftPart{display:flex;align-items:center;gap:12px;flex:1}
-.itemAmount{display:flex;align-items:center;gap:6px;background:#f8f8f8;padding:6px 10px;border-radius:12px;box-shadow:inset 0 1px 2px rgba(0,0,0,.05)}
-.itemAmount button{padding:2px 6px;font-size:14px;border:none;background:white;border-radius:6px;cursor:pointer;transition:.2s}
-.itemAmount button:active{transform:scale(.9)}.itemAmount span:last-child{margin-left:4px;font-size:13px;color:#666;cursor:pointer}
-.doneText{position:relative;display:inline-block}.doneText::after{content:"";position:absolute;left:0;top:50%;width:0%;height:2px;background:#888;transition:width .4s ease}
-.doneText.animateDone::after{width:100%}.doneText.animateDone{color:gray;opacity:.7;transition:all 1.3s ease}
-.sectionTitle{margin-top:30px;font-weight:bold}
-.fab{position:fixed;bottom:25px;right:25px;width:65px;height:65px;border-radius:50%;border:none;font-size:34px;background:linear-gradient(135deg,#2ecc71,#27ae60);color:white;cursor:pointer;box-shadow:0 6px 20px rgba(46,204,113,.4);transition:.2s}
-.fab:active{transform:scale(.9)}
-.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center}
-.modalContent{background:white;padding:20px;border-radius:16px;width:280px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);animation:modalShow .25s ease}
-.modalContent input,.modalContent select{padding:10px;font-size:15px;border-radius:10px;border:1px solid #ddd;outline:none;transition:.2s}
-.modalContent input:focus,.modalContent select:focus{border-color:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,.2)}
-.modalContent button{padding:10px;border:none;border-radius:10px;font-size:15px;cursor:pointer;transition:.2s}
-.modalContent button:first-of-type{background:#2ecc71;color:white;font-weight:bold}.modalContent button:last-of-type{background:#eee}.modalContent button:active{transform:scale(.96)}
-@keyframes rotate{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
-.syncing{animation:rotate 1s linear infinite}
-.editInput{font-size:18px;padding:4px 6px;border-radius:6px;border:1px solid #ccc}
-.editButtons{display:flex;gap:5px}.editButtons button{padding:4px 6px;font-size:14px}
-.amountInput{width:40px;border:none;background:transparent;font-size:15px;text-align:center;outline:none;font-weight:bold}
-.doneList li{background:#fafafa;box-shadow:none}.version{font-size:14px;color:#888;margin-left:6px}
-.doneList .doneText{text-decoration:line-through;opacity:.4}
-.doneList button{border:none;background:none;font-size:16px;opacity:.6;cursor:pointer}.doneList button:active{transform:scale(.85)}
-.dragging{opacity:.6;transform:scale(1.05)}.sortable-fallback{opacity:.9;transform:scale(1.05);pointer-events:none}
-#syncStatus{font-size:12px;color:#777;line-height:1.3;text-align:right;max-width:220px}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#f7f7f7,#ededed);padding:16px 14px 100px;max-width:680px;margin:0 auto;color:#202124}
+h1{text-align:center;font-size:25px;margin:12px 0 18px}.version{font-size:12px;color:#888;font-weight:normal}
+#tabsWrap{display:flex;align-items:center;gap:7px;margin:0 -2px 14px;touch-action:pan-y}
+#tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1;padding:3px 1px 7px;overscroll-behavior-x:contain}
+#tabs::-webkit-scrollbar{display:none}.tab{border:0;background:#e4e6e9;color:#333;border-radius:13px;padding:11px 14px;white-space:nowrap;font-size:14px;min-height:42px}
+.tab.active{background:#315c83;color:white;box-shadow:0 3px 9px #315c8333}.tabAdd,.smallBtn{border:0;border-radius:11px;background:#fff;padding:9px 12px;font-size:17px}
+#tabManage{font-size:15px;padding:10px}
+.toolbar{display:flex;align-items:center;gap:8px;margin:8px 0 17px}
+#searchInput{width:100%;padding:10px 12px;font-size:15px;border-radius:10px;border:1px solid #ccc;background:white;min-width:0}
+#syncArea{display:flex;align-items:center;gap:5px;cursor:pointer;flex-shrink:0}#syncIcon{font-size:19px}#syncStatus{font-size:11px;color:#777;max-width:112px;text-align:right}
+@keyframes rotate{to{transform:rotate(360deg)}}.syncing{animation:rotate 1s linear infinite}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
+.actions button{border:0;background:white;border-radius:10px;padding:9px 12px;font-size:13px;color:#444}
+.sectionTitle{font-weight:bold;margin:22px 2px 9px;font-size:16px}
+.shopTitle{font-size:13px;font-weight:bold;color:#647080;margin:14px 4px 7px;display:flex;align-items:center;gap:6px}
+ul{list-style:none;padding:0;margin:0}
+li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items:center;gap:9px;border-radius:15px;font-size:16px;box-shadow:0 3px 10px #0000000b}
+.leftPart{display:flex;align-items:center;gap:9px;flex:1;min-width:0}.leftPart input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
+.itemName{overflow-wrap:anywhere;flex:1}.doneList li{background:#fafafa;box-shadow:none;opacity:.72}.doneList .itemName{text-decoration:line-through;color:#777}
+.itemTools{display:flex;align-items:center;gap:4px;flex-shrink:0}.itemAmount{display:flex;align-items:center;gap:4px;background:#f5f6f7;padding:4px 6px;border-radius:10px}
+.itemAmount button{border:0;background:white;border-radius:6px;padding:3px 7px;font-size:14px}.amountInput{width:32px;border:0;background:transparent;text-align:center;font-size:14px;font-weight:bold;outline:none}
+.unitBtn{border:0;background:transparent;color:#666;font-size:12px;padding:4px}
+.shopSelect{max-width:112px;min-width:70px;border:1px solid #e1e3e5;border-radius:8px;background:#fff;padding:6px 4px;font-size:11px;color:#555}
+.deleteBtn{border:0;background:transparent;font-size:14px;padding:5px}
+.fab{position:fixed;bottom:22px;right:max(20px,calc((100vw - 640px)/2));width:60px;height:60px;border-radius:50%;border:0;font-size:32px;background:linear-gradient(135deg,#477da8,#315c83);color:white;box-shadow:0 6px 18px #315c8344}
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modalContent{background:white;padding:20px;border-radius:18px;width:min(340px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px #0003}
+.modalContent input,.modalContent select{padding:11px;font-size:15px;border-radius:10px;border:1px solid #ddd;background:white}
+.modalContent button{padding:11px;border:0;border-radius:10px;font-size:15px}.primary{background:#315c83;color:white;font-weight:bold}.secondary{background:#eee}
+.empty{color:#999;text-align:center;padding:22px 8px;font-size:14px}
+@media(max-width:390px){body{padding-left:10px;padding-right:10px}li{padding:10px 8px;gap:6px}.shopSelect{max-width:90px}.itemTools{gap:2px}.itemAmount{gap:2px;padding:3px}}
 </style>
 <script src="./Sortable.min.js"></script>
 </head>
 <body>
-<h1>🛒 Список покупок <span class="version">v1.7.7</span></h1>
-<div style="display:flex;align-items:center;gap:10px;margin:10px 0 20px 0;">
-  <div style="position:relative;flex-grow:1;max-width:250px;">
-    <input id="searchInput" placeholder="🔍 Поиск..." oninput="render();toggleClear()" style="width:100%;padding:8px 30px 8px 10px;font-size:15px;border-radius:8px;border:1px solid #ccc;">
-    <span id="clearSearch" onclick="clearSearch()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;color:#888;display:none;">✖</span>
-  </div>
-  <div style="margin-left:auto;display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="manualSync()" title="Синхронизировать">
-    <span id="syncIcon" style="display:inline-block;font-size:20px;">🔄</span>
-    <span id="syncStatus">Проверка данных…</span>
-  </div>
+<h1>🛒 Список покупок <span class="version">v1.8.0</span></h1>
+<div id="tabsWrap">
+  <div id="tabs" aria-label="Категории списков"></div>
+  <button class="tabAdd" onclick="createList()" title="Создать список">＋</button>
+  <button class="smallBtn" id="tabManage" onclick="manageList()" title="Настройки выбранного списка">⋯</button>
 </div>
-<div class="sectionTitle">🧺 Нужно купить</div><ul id="todoList"></ul>
-<div class="sectionTitle">✅ Куплено</div><ul id="doneList" class="doneList"></ul>
-<button class="fab" onclick="openModal()">+</button>
+<div class="toolbar">
+  <input id="searchInput" placeholder="🔍 Поиск товаров..." oninput="render()">
+  <div id="syncArea" onclick="manualSync()" title="Синхронизировать"><span id="syncIcon">🔄</span><span id="syncStatus">Загрузка…</span></div>
+</div>
+<div class="actions">
+  <button onclick="createShop()">＋ Магазин</button>
+  <button onclick="manageShops()">Управление магазинами</button>
+</div>
+<div class="sectionTitle">🧺 Нужно купить</div><div id="todoGroups"></div>
+<div class="sectionTitle">✅ Куплено</div><div id="doneGroups" class="doneList"></div>
+<button class="fab" onclick="openModal()">＋</button>
+
 <div class="modal" id="modal"><div class="modalContent">
-  <div style="font-weight:bold;font-size:16px;text-align:center;">➕ Новый товар</div>
+  <b style="text-align:center">➕ Новый товар</b>
   <input id="nameInput" placeholder="Название товара">
-  <div style="display:flex;gap:8px;"><input id="amountInput" type="number" placeholder="Кол-во" style="flex:1;"><select id="unitInput" style="width:80px;"><option value="шт">шт</option><option value="кг">кг</option><option value="г">г</option><option value="л">л</option><option value="уп">уп</option></select></div>
-  <div style="display:flex;gap:10px;margin-top:10px;"><button onclick="addItem()" style="flex:1;">Добавить</button><button onclick="closeModal()" style="flex:1;">Отмена</button></div>
+  <div style="display:flex;gap:8px"><input id="amountInput" type="number" placeholder="Кол-во" style="flex:1;min-width:0"><select id="unitInput" style="width:86px"><option>шт</option><option>кг</option><option>г</option><option>л</option><option>уп</option><option>пач</option></select></div>
+  <label style="font-size:13px;color:#666">Магазин</label><select id="shopInput"></select>
+  <div style="display:flex;gap:9px"><button class="primary" onclick="addItem()" style="flex:1">Добавить</button><button class="secondary" onclick="closeModal()" style="flex:1">Отмена</button></div>
 </div></div>
 <div class="modal" id="unitModal"><div class="modalContent">
-  <b>Выберите единицу</b><button onclick="setUnit('шт')">шт</button><button onclick="setUnit('кг')">кг</button><button onclick="setUnit('г')">г</button><button onclick="setUnit('л')">л</button><button onclick="setUnit('уп')">уп</button><button onclick="closeUnitModal()">Отмена</button>
+  <b>Выберите единицу измерения</b>
+  <div id="unitChoices"></div><button class="secondary" onclick="closeUnitModal()">Отмена</button>
 </div></div>
-
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxS1TAlGtBXdksEppy27IksJfLF8L02M-OV7v6rR8MbgRfFJXxrAj2WDtUEo9nQWevV/exec";
-const CACHE_KEY = "shopping_list_cache_v1";
-const LEGACY_CACHE_KEY = "shopping_cache";
-
-let editUnitIndex=null, editUnitList=null;
-let todo=[], done=[], searchText="";
-let pendingSync=false;
-let localRevision=0;
-let syncInProgress=false;
-let syncRequested=false;
-let syncTimer=null;
-let isLoading=true;
-
-function validItems(items){
-  if(!Array.isArray(items)) return [];
-  return items.filter(i=>i && typeof i.name==="string" && i.name.trim()!=="")
-    .map(i=>({name:i.name, amount:(Number(i.amount)>0?Number(i.amount):1), unit:(typeof i.unit==="string" && i.unit?i.unit:"шт")}));
-}
-
-function readCache(){
-  try{
-    let raw=localStorage.getItem(CACHE_KEY);
-    if(!raw) raw=localStorage.getItem(LEGACY_CACHE_KEY);
-    if(!raw) return null;
-    const data=JSON.parse(raw);
-    if(!data || !Array.isArray(data.todo) || !Array.isArray(data.done)) return null;
-    return {
-      todo:validItems(data.todo),
-      done:validItems(data.done),
-      pendingSync:!!data.pendingSync,
-      lastSync:Number(data.lastSync)||0,
-      savedAt:Number(data.savedAt)||0
-    };
-  }catch(e){ console.log("Не удалось прочитать кэш",e); return null; }
-}
-
-function writeCache(){
-  try{
-    localStorage.setItem(CACHE_KEY,JSON.stringify({
-      todo,done,pendingSync,lastSync,savedAt:Date.now()
-    }));
-    return true;
-  }catch(e){
-    console.log("Не удалось сохранить кэш",e);
-    setStatus("⚠️ Не удалось сохранить кэш");
-    return false;
+const API_URL="https://script.google.com/macros/s/AKfycbxS1TAlGtBXdksEppy27IksJfLF8L02M-OV7v6rR8MbgRfFJXxrAj2WDtUEo9nQWevV/exec";
+const CACHE_KEY="shopping_list_cache_v2", OLD_CACHE_KEYS=["shopping_list_cache_v1","shopping_cache"];
+const ICONS=["🛒","💊","🏠","🎁","🐾","🚗","🧰","📦","🎨","⚽"];
+let data={schemaVersion:2,revision:0,lists:[]},activeListId=null,pendingSync=false,lastSync=0;
+let localRevision=0,syncInProgress=false,syncRequested=false,syncTimer=null,unitTarget=null;
+const $=id=>document.getElementById(id);
+function uid(){return "id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function currentList(){return data.lists.find(x=>x.id===activeListId)||data.lists[0]||null}
+function normalizeItem(x,i){return {id:x.id||uid(),name:String(x.name||"").trim(),amount:Number(x.amount)>0?Number(x.amount):1,unit:x.unit||"шт",shopId:x.shopId||null,order:Number.isFinite(x.order)?x.order:i}}
+function normalizeList(x,i){return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,shops:Array.isArray(x.shops)?x.shops.map((s,j)=>({id:s.id||uid(),name:s.name||"Магазин "+(j+1),order:Number.isFinite(s.order)?s.order:j})):[],todo:(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done:(Array.isArray(x.done)?x.done:[]).map(normalizeItem)}}
+function migrateLocal(raw){
+  if(raw&&Array.isArray(raw.lists))return {data:{schemaVersion:2,revision:Number(raw.revision)||0,updatedAt:raw.updatedAt||"",lists:raw.lists.map(normalizeList)},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
+  if(raw&&Array.isArray(raw.todo)&&Array.isArray(raw.done)){
+    return {data:{schemaVersion:2,revision:Number(raw.revision)||0,lists:[normalizeList({name:"Продукты",icon:"🛒",todo:raw.todo,done:raw.done},0)]},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
   }
+  return null;
 }
-
-let lastSync=0;
-function setStatus(text, spinning=false){
-  const status=document.getElementById("syncStatus");
-  const icon=document.getElementById("syncIcon");
-  if(status) status.textContent=text;
-  if(icon) icon.classList.toggle("syncing",!!spinning);
+function readCache(){try{let raw=localStorage.getItem(CACHE_KEY);if(raw)return migrateLocal(JSON.parse(raw));for(const key of OLD_CACHE_KEYS){raw=localStorage.getItem(key);if(raw){const result=migrateLocal(JSON.parse(raw));if(result)return result}}}catch(e){console.log("Кэш недоступен",e)}return null}
+function writeCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({...data,pendingSync,lastSync,savedAt:Date.now()}));return true}catch(e){setStatus("⚠️ Ошибка локального сохранения");return false}}
+function setStatus(s,spin=false){$("syncStatus").textContent=s;$("syncIcon").classList.toggle("syncing",spin)}
+function timeText(){return lastSync?new Date(lastSync).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}
+function showSynced(){setStatus(lastSync?"☁️ "+timeText():"☁️ Синхр.")}
+function ensureDefault(){if(!data.lists.length)data.lists=[normalizeList({name:"Продукты",icon:"🛒"},0)];if(!activeListId||!data.lists.some(x=>x.id===activeListId))activeListId=data.lists[0].id}
+function renderTabs(){
+ const tabs=$("tabs");tabs.innerHTML="";
+ data.lists.slice().sort((a,b)=>a.order-b.order).forEach(list=>{
+  const b=document.createElement("button");b.className="tab"+(list.id===activeListId?" active":"");b.textContent=list.icon+" "+list.name;b.onclick=()=>{activeListId=list.id;render();};tabs.appendChild(b);
+ });
 }
-function formatTime(timestamp){
-  if(!timestamp) return "";
-  return new Date(timestamp).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+function renderShopSelect(){
+ const list=currentList();const select=$("shopInput");select.innerHTML='<option value="">Без магазина</option>';
+ if(list)list.shops.slice().sort((a,b)=>a.order-b.order).forEach(s=>select.add(new Option(s.name,s.id)));
 }
-function showSyncedStatus(){
-  setStatus(lastSync ? "☁️ Синхр. "+formatTime(lastSync) : "☁️ Синхронизировано");
+function shopName(list,id){return id?(list.shops.find(s=>s.id===id)?.name||"Магазин удалён"):"Без магазина"}
+function groupItems(items,list,target){
+ const root=$(target);root.innerHTML="";const q=$("searchInput").value.trim().toLowerCase();
+ const filtered=items.map((x,i)=>({...x,_index:i})).filter(x=>!q||x.name.toLowerCase().includes(q));
+ if(!filtered.length){root.innerHTML='<div class="empty">'+(q?"Ничего не найдено":"Пока пусто")+'</div>';return}
+ const shopIds=[...list.shops.slice().sort((a,b)=>a.order-b.order).map(s=>s.id),null];
+ const used=new Set();
+ shopIds.forEach(shopId=>{
+  const group=filtered.filter(x=>(x.shopId||null)===shopId);if(!group.length)return;
+  used.add(shopId);
+  const title=document.createElement("div");title.className="shopTitle";title.textContent="🏪 "+shopName(list,shopId);root.appendChild(title);
+  const ul=document.createElement("ul");group.forEach(item=>ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done")));root.appendChild(ul);
+ });
+ filtered.filter(x=>!used.has(x.shopId||null)).forEach(item=>{
+  const title=document.createElement("div");title.className="shopTitle";title.textContent="🏪 "+shopName(list,item.shopId);root.appendChild(title);
+  const ul=document.createElement("ul");ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done"));root.appendChild(ul);
+ });
 }
-function applyData(data){
-  todo=validItems(data.todo);
-  done=validItems(data.done);
+function makeItem(item,list,status){
+ const li=document.createElement("li");li.dataset.id=item.id;
+ const left=document.createElement("div");left.className="leftPart";
+ const check=document.createElement("input");check.type="checkbox";check.checked=status==="done";check.onchange=()=>toggleDone(item.id,status);
+ const name=document.createElement("span");name.className="itemName";name.textContent=item.name;name.onclick=()=>editName(item.id,status);
+ left.append(check,name);
+ const tools=document.createElement("div");tools.className="itemTools";
+ if(status==="todo"){
+  const amount=document.createElement("div");amount.className="itemAmount";
+  const minus=document.createElement("button");minus.textContent="−";minus.onclick=()=>changeAmount(item.id,-1);
+  const val=document.createElement("input");val.className="amountInput";val.value=item.amount;val.inputMode="decimal";val.onchange=()=>setAmount(item.id,val.value);
+  const plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>changeAmount(item.id,1);
+  amount.append(minus,val,plus);tools.append(amount);
+ }else{
+  const amount=document.createElement("span");amount.style.cssText="font-size:12px;color:#777";amount.textContent=item.amount+" "+item.unit;tools.append(amount);
+ }
+ const unit=document.createElement("button");unit.className="unitBtn";unit.textContent=item.unit;unit.onclick=()=>editUnit(item.id,status);tools.append(unit);
+ const shop=document.createElement("select");shop.className="shopSelect";shop.title="Изменить магазин";shop.add(new Option("Без магазина",""));
+ list.shops.slice().sort((a,b)=>a.order-b.order).forEach(s=>shop.add(new Option(s.name,s.id)));
+ shop.value=item.shopId||"";shop.onchange=()=>changeShop(item.id,status,shop.value);tools.append(shop);
+ if(status==="done"){const del=document.createElement("button");del.className="deleteBtn";del.textContent="✖";del.onclick=()=>deleteDone(item.id);tools.append(del)}
+ li.append(left,tools);return li;
 }
-function scheduleSync(delay=900){
-  clearTimeout(syncTimer);
-  syncTimer=setTimeout(()=>syncWithServer(),delay);
-}
+function render(){ensureDefault();renderTabs();renderShopSelect();const list=currentList();groupItems(list.todo,list,"todoGroups");groupItems(list.done,list,"doneGroups")}
+function saveData(){localRevision++;pendingSync=true;writeCache();setStatus(navigator.onLine?"⏳ Отправка…":"⏳ Сохранено офлайн");clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncWithServer(),800)}
+function payload(){return {...data,baseRevision:data.revision}}
 async function loadData(){
-  const cached=readCache();
-  if(cached){
-    todo=cached.todo; done=cached.done;
-    pendingSync=cached.pendingSync; lastSync=cached.lastSync;
-    render(); toggleClear();
-    if(pendingSync) setStatus("⏳ Ждут отправки");
-    else if(!navigator.onLine) setStatus("📡 Оффлайн · кэш");
-    else showSyncedStatus();
+ const cached=readCache();if(cached){data=cached.data;pendingSync=cached.pending;lastSync=cached.lastSync;ensureDefault();render();setStatus(pendingSync?"⏳ Ждёт отправки":"📡 Проверка…")}
+ else{ensureDefault();render();setStatus("🔄 Загрузка…")}
+ if(!navigator.onLine){setStatus("📡 Оффлайн · кэш");return}
+ await syncWithServer({initial:true,hadCache:!!cached});
+}
+async function manualSync(){if(!navigator.onLine){setStatus("📡 Оффлайн · кэш");return}await syncWithServer({manual:true})}
+async function syncWithServer(opts={}){
+ if(syncInProgress){syncRequested=true;return}
+ if(!navigator.onLine){setStatus("📡 Оффлайн · кэш");return}
+ syncInProgress=true;const start=localRevision;setStatus(pendingSync?"⏳ Отправка…":"🔄 Синхронизация…",true);
+ try{
+  if(pendingSync){
+   const response=await fetch(API_URL,{method:"POST",body:JSON.stringify(payload())});
+   const result=await response.json();
+   if(result.conflict){
+    const remote=migrateLocal(result.data).data;
+    const keepLocal=confirm("На сервере есть более свежие изменения.\n\nОК — оставить мои изменения и отправить их поверх серверных.\nОтмена — загрузить серверную версию.");
+    if(keepLocal){data.revision=remote.revision;pendingSync=true;writeCache();syncRequested=true}
+    else{data=remote;pendingSync=false;activeListId=data.lists[0]?.id||null;render();writeCache();lastSync=Date.now();showSynced()}
+   }else if(!result.ok)throw new Error(result.error||"Ошибка сохранения");
+   else if(start===localRevision){data.revision=result.revision;data.updatedAt=result.updatedAt;pendingSync=false;lastSync=Date.now();writeCache();showSynced()}
+   else{data.revision=result.revision;writeCache();syncRequested=true}
   }else{
-    setStatus(navigator.onLine ? "🔄 Загрузка…" : "📡 Нет интернета");
+   const response=await fetch(API_URL,{method:"GET",cache:"no-store"});const remote=await response.json();
+   if(!remote||!Array.isArray(remote.lists))throw new Error("Сервер вернул неверный формат");
+   if(start===localRevision&&!pendingSync){data=migrateLocal(remote).data;activeListId=data.lists[0]?.id||null;ensureDefault();lastSync=Date.now();writeCache();render();showSynced()}
+   else{pendingSync=true;writeCache();syncRequested=true}
   }
-  isLoading=false;
-  if(!navigator.onLine){
-    if(!cached) setStatus("📡 Нет интернета");
-    return;
-  }
-  await syncWithServer({initial:true, hadCache:!!cached});
+ }catch(e){console.log("Sync error",e);setStatus(pendingSync?"⏳ Изменения не отправлены":"📡 Сервер недоступен")}
+ finally{syncInProgress=false;if(syncRequested){syncRequested=false;if(navigator.onLine)setTimeout(()=>syncWithServer(),250)}}
 }
-function manualSync(){
-  if(!navigator.onLine){ setStatus("📡 Оффлайн · кэш сохранён"); return; }
-  syncWithServer({manual:true});
+function createList(){
+ const name=prompt("Название нового списка:");if(!name||!name.trim())return;
+ const icon=prompt("Значок списка (например 💊, 🏠, 🎁):","📦")||"📦";
+ const list=normalizeList({name:name.trim(),icon:icon.trim()||"📦",order:data.lists.length},data.lists.length);data.lists.push(list);activeListId=list.id;saveData();render();
 }
-async function syncWithServer(options={}){
-  if(syncInProgress){ syncRequested=true; return; }
-  if(!navigator.onLine){ setStatus(pendingSync?"⏳ Ждут интернет":"📡 Оффлайн · кэш сохранён"); return; }
-  syncInProgress=true;
-  const startingRevision=localRevision;
-  setStatus(pendingSync?"⏳ Отправка изменений…":"🔄 Синхронизация…",true);
-  try{
-    if(pendingSync){
-      const snapshot={todo:JSON.parse(JSON.stringify(todo)),done:JSON.parse(JSON.stringify(done))};
-      const response=await fetch(API_URL,{method:"POST",body:JSON.stringify(snapshot)});
-      if(!response.ok) throw new Error("HTTP "+response.status);
-      if(localRevision===startingRevision){
-        pendingSync=false;
-        lastSync=Date.now();
-        writeCache();
-        showSyncedStatus();
-      }else{
-        writeCache();
-        setStatus("⏳ Отправка новых изменений…");
-        syncRequested=true;
-      }
-    }else{
-      const response=await fetch(API_URL,{method:"GET",cache:"no-store"});
-      if(!response.ok) throw new Error("HTTP "+response.status);
-      const data=await response.json();
-      if(!data || !Array.isArray(data.todo) || !Array.isArray(data.done)) throw new Error("Некорректный ответ сервера");
-      if(localRevision===startingRevision && !pendingSync){
-        applyData(data);
-        lastSync=Date.now();
-        writeCache();
-        render(); toggleClear();
-        showSyncedStatus();
-      }else{
-        // Пользователь изменил список во время загрузки: не заменяем его серверными данными.
-        pendingSync=true;
-        writeCache();
-        scheduleSync(100);
-      }
-    }
-  }catch(e){
-    console.log("Ошибка синхронизации",e);
-    if(pendingSync) setStatus("⏳ Изменения ждут интернет");
-    else setStatus("📡 Сервер недоступен · кэш");
-  }finally{
-    syncInProgress=false;
-    if(syncRequested){
-      syncRequested=false;
-      if(navigator.onLine) scheduleSync(100);
-    }
-  }
+function manageList(){
+ const list=currentList();if(!list)return;
+ const action=prompt("Настройки «"+list.name+"»:\n1 — переименовать\n2 — изменить значок\n3 — удалить список");
+ if(action==="1"){const name=prompt("Новое название:",list.name);if(name&&name.trim())list.name=name.trim()}
+ else if(action==="2"){const icon=prompt("Новый значок:",list.icon);if(icon&&icon.trim())list.icon=icon.trim()}
+ else if(action==="3"){
+  if(data.lists.length===1){alert("Нельзя удалить последний список.");return}
+  if(!confirm("Удалить список «"+list.name+"» вместе со всеми его товарами?"))return;
+  data.lists=data.lists.filter(x=>x.id!==list.id);activeListId=data.lists[0].id;
+ }
+ else return;
+ saveData();render();
 }
-
-function saveData(){
-  localRevision++;
-  pendingSync=true;
-  writeCache(); // Сначала сохраняем локально, до сетевого запроса.
-  setStatus(navigator.onLine?"⏳ Сохранено · отправка…":"⏳ Сохранено офлайн");
-  scheduleSync(900);
+function createShop(){
+ const list=currentList();const name=prompt("Название магазина:");if(!name||!name.trim())return;
+ if(list.shops.some(s=>s.name.toLowerCase()===name.trim().toLowerCase())){alert("Такой магазин уже есть в этом списке.");return}
+ list.shops.push({id:uid(),name:name.trim(),order:list.shops.length});saveData();render();
 }
-
-
-let lastForegroundSyncAt = 0;
-let foregroundSyncTimer = null;
-
-function syncOnForeground() {
-  if (document.visibilityState !== "visible") return;
-
-  if (!navigator.onLine) {
-    setStatus(
-      pendingSync
-        ? "⏳ Изменения ждут интернет"
-        : "📡 Оффлайн · кэш сохранён"
-    );
-    return;
-  }
-
-  // Не запускаем повторную проверку,
-  // если несколько событий пришли почти одновременно.
-  const now = Date.now();
-
-  if (now - lastForegroundSyncAt < 2500) return;
-
-  lastForegroundSyncAt = now;
-
-  clearTimeout(foregroundSyncTimer);
-
-  foregroundSyncTimer = setTimeout(() => {
-    syncWithServer({ foreground: true });
-  }, 150);
+function manageShops(){
+ const list=currentList();if(!list.shops.length){alert("В этом списке пока нет магазинов.");return}
+ const names=list.shops.map((s,i)=>(i+1)+". "+s.name).join("\n");
+ const choice=prompt("Магазины:\n"+names+"\n\nВведи номер магазина для переименования или добавь новый через кнопку «＋ Магазин».");const index=Number(choice)-1;
+ if(!Number.isInteger(index)||!list.shops[index])return;
+ const shop=list.shops[index];const action=prompt("Магазин: "+shop.name+"\n1 — переименовать\n2 — удалить");
+ if(action==="1"){const name=prompt("Новое название:",shop.name);if(name&&name.trim())shop.name=name.trim()}
+ else if(action==="2"){
+  if(!confirm("Удалить магазин? Его товары останутся в списке, но станут «Без магазина»."))return;
+  list.shops=list.shops.filter(s=>s.id!==shop.id);[...list.todo,...list.done].forEach(i=>{if(i.shopId===shop.id)i.shopId=null});
+ }
+ else return;saveData();render();
 }
-
-window.addEventListener("online", () => {
-  setStatus("🔄 Интернет появился…", true);
-  syncWithServer({ online: true });
-});
-
-window.addEventListener("offline", () => {
-  setStatus(
-    pendingSync
-      ? "⏳ Изменения ждут интернет"
-      : "📡 Оффлайн · кэш сохранён"
-  );
-});
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    syncOnForeground();
-  }
-});
-
-window.addEventListener("pageshow", () => {
-  syncOnForeground();
-});
-
-window.addEventListener("pagehide", () => {
-  clearTimeout(foregroundSyncTimer);
-  writeCache();
-});
-
-
-function clearSearch(){document.getElementById("searchInput").value="";toggleClear();render();}
-function toggleClear(){
-  const input=document.getElementById("searchInput").value;
-  document.getElementById("clearSearch").style.display=input.length>0?"block":"none";
-}
-function escapeHtml(value){
-  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-}
-function render(){
-  const searchInput=document.getElementById("searchInput");
-  searchText=(searchInput?searchInput.value:"").toLowerCase();
-  const todoList=document.getElementById("todoList"), doneList=document.getElementById("doneList");
-  todoList.innerHTML=""; doneList.innerHTML="";
-  todo.forEach((item,index)=>{
-    if(searchText && !item.name.toLowerCase().includes(searchText)) return;
-    const li=document.createElement("li"); li.dataset.index=index;
-    li.innerHTML=`<div class="leftPart"><input type="checkbox" onchange="completeItem(this)"><span class="doneText" onclick="startEditName(${index},'todo',this)">${escapeHtml(item.name)}</span></div>
-      <span class="itemAmount"><button onclick="changeAmount(${index},'todo',-1)">-</button>
-      <input class="amountInput" value="${escapeHtml(item.amount)}" inputmode="decimal" enterkeyhint="done" oninput="editAmount(${index},'todo',this.value)" onblur="finishAmountEdit()" onkeydown="handleAmountKey(event,this)">
-      <button onclick="changeAmount(${index},'todo',1)">+</button><span onclick="editUnit(${index},'todo')" style="cursor:pointer">${escapeHtml(item.unit)}</span></span>`;
-    todoList.appendChild(li);
-  });
-  done.forEach((item,index)=>{
-    if(searchText && !item.name.toLowerCase().includes(searchText)) return;
-    const li=document.createElement("li"); li.dataset.index=index;
-    li.innerHTML=`<div class="leftPart"><input type="checkbox" checked onchange="undoItem(this)"><span class="doneText" onclick="startEditName(${index},'done',this)">${escapeHtml(item.name)}</span></div>
-      <span class="itemAmount">${escapeHtml(item.amount)}<span onclick="editUnit(${index},'done')" style="cursor:pointer">${escapeHtml(item.unit)}</span></span><button onclick="deleteDone(${index})">❌</button>`;
-    doneList.appendChild(li);
-  });
-}
-function completeItem(el){
-  const li=el.closest("li"), index=Number(li.dataset.index), text=li.querySelector(".doneText");
-  text.classList.add("animateDone");
-  setTimeout(()=>li.classList.add("moving"),400);
-  setTimeout(()=>{
-    if(!todo[index]) return;
-    done.unshift(todo[index]); todo.splice(index,1);
-    saveData(); render();
-  },700);
-}
-function undoItem(el){
-  const li=el.closest("li"),index=Number(li.dataset.index);
-  li.classList.add("moving");
-  setTimeout(()=>{
-    if(!done[index]) return;
-    todo.unshift(done[index]); done.splice(index,1);
-    saveData(); render();
-  },300);
-}
-function deleteDone(index){done.splice(index,1);saveData();render();}
-function changeAmount(index,list,delta){
-  const arr=list==="todo"?todo:done;
-  let current=parseFloat(arr[index].amount)||0;
-  const step=delta>0?(current<1?.5:1):(current>1?1:.5);
-  let newValue=current+(delta*step);
-  if(newValue<.5)newValue=.5;
-  arr[index].amount=Math.round(newValue*10)/10;
-  saveData();render();
-}
-function handleAmountKey(e,el){if(e.key==="Enter"){e.preventDefault();el.blur();}}
-function editAmount(index,list,value){
-  const arr=list==="todo"?todo:done;
-  const num=parseFloat(String(value).replace(",","."));
-  if(!Number.isNaN(num)&&num>0){
-    arr[index].amount=num;
-    saveData();
-  }
-}
-function finishAmountEdit(){render();}
-function editUnit(index,list){editUnitIndex=index;editUnitList=list;document.getElementById("unitModal").style.display="flex";}
-function setUnit(unit){
-  const arr=editUnitList==="todo"?todo:done;
-  if(arr[editUnitIndex]){arr[editUnitIndex].unit=unit;saveData();render();}
-  closeUnitModal();
-}
-function closeUnitModal(){document.getElementById("unitModal").style.display="none";}
-function openModal(){document.getElementById("modal").style.display="flex";setTimeout(()=>document.getElementById("nameInput").focus(),100);}
-function closeModal(){document.getElementById("modal").style.display="none";}
+function openModal(){$("modal").style.display="flex";$("nameInput").value="";setTimeout(()=>$("nameInput").focus(),100)}
+function closeModal(){$("modal").style.display="none"}
 function addItem(){
-  const name=document.getElementById("nameInput").value.trim();
-  let amount=document.getElementById("amountInput").value;
-  const unit=document.getElementById("unitInput").value;
-  if(name==="")return;
-  if(amount==="")amount=1;
-  const parsedAmount=Number(amount);
-  todo.unshift({name,amount:parsedAmount>0?parsedAmount:1,unit});
-  saveData();
-  document.getElementById("nameInput").value="";
-  document.getElementById("amountInput").value="";
-  closeModal();render();
+ const list=currentList(),name=$("nameInput").value.trim();if(!name)return;
+ list.todo.unshift({id:uid(),name,amount:Number($("amountInput").value)>0?Number($("amountInput").value):1,unit:$("unitInput").value,shopId:$("shopInput").value||null,order:0});
+ saveData();closeModal();render();
 }
-document.getElementById("nameInput").addEventListener("keypress",e=>{if(e.key==="Enter")addItem();});
-function startEditName(index,list,element){
-  const arr=list==="todo"?todo:done,oldName=arr[index].name,parent=element.parentElement;
-  parent.innerHTML=`<input class="editInput" id="editField" value="${escapeHtml(oldName)}"><div class="editButtons"><button onclick="saveEditName(${index},'${list}')">✔</button><button onclick="render()">✖</button></div>`;
-  const field=document.getElementById("editField");field.focus();
-  field.addEventListener("keydown",e=>{if(e.key==="Enter")saveEditName(index,list);if(e.key==="Escape")render();});
+function findItem(id,status){const list=currentList();return (status==="done"?list.done:list.todo).find(x=>x.id===id)}
+function toggleDone(id,status){
+ const list=currentList(),from=status==="done"?list.done:list.todo,to=status==="done"?list.todo:list.done,index=from.findIndex(x=>x.id===id);if(index<0)return;
+ const item=from.splice(index,1)[0];to.unshift(item);saveData();render();
 }
-function saveEditName(index,list){
-  const arr=list==="todo"?todo:done,field=document.getElementById("editField"),value=field.value.trim();
-  if(value!==""&&arr[index]){arr[index].name=value;saveData();}
-  render();toggleClear();
+function deleteDone(id){const list=currentList();list.done=list.done.filter(x=>x.id!==id);saveData();render()}
+function changeShop(id,status,shopId){const item=findItem(id,status);if(!item)return;item.shopId=shopId||null;saveData();render()}
+function changeAmount(id,delta){const item=findItem(id,"todo");if(!item)return;let n=Number(item.amount)||1;n=Math.max(.5,n+(delta>0?(n<1?.5:1):-(n>1?1:.5)));item.amount=Math.round(n*10)/10;saveData();render()}
+function setAmount(id,value){const item=findItem(id,"todo"),n=Number(String(value).replace(",","."));if(item&&n>0){item.amount=n;saveData();render()}}
+function editName(id,status){const item=findItem(id,status);if(!item)return;const name=prompt("Название товара:",item.name);if(name&&name.trim()){item.name=name.trim();saveData();render()}}
+function editUnit(id,status){
+ unitTarget={id,status};const units=["шт","кг","г","л","уп","пач"];$("unitChoices").innerHTML="";
+ units.forEach(u=>{const b=document.createElement("button");b.className="secondary";b.textContent=u;b.style.margin="3px";b.onclick=()=>{const item=findItem(id,status);if(item){item.unit=u;saveData();render()}closeUnitModal()};$("unitChoices").appendChild(b)});
+ $("unitModal").style.display="flex";
 }
-function setupSortable(){
-  if(typeof Sortable==="undefined"){setStatus("⚠️ Не загрузился модуль сортировки");return;}
-  new Sortable(document.getElementById("todoList"),{
-    animation:150,delay:200,delayOnTouchOnly:true,touchStartThreshold:8,
-    fallbackOnBody:true,forceFallback:true,filter:".amountInput",preventOnFilter:false,ghostClass:"dragging",
-    onEnd:function(evt){
-      if(evt.oldIndex==null||evt.newIndex==null||evt.oldIndex===evt.newIndex)return;
-      const movedItem=todo.splice(evt.oldIndex,1)[0];
-      if(movedItem)todo.splice(evt.newIndex,0,movedItem);
-      saveData();
-    }
-  });
+function closeUnitModal(){$("unitModal").style.display="none"}
+function setupSwipe(){
+ let x=0,y=0;
+ $("tabsWrap").addEventListener("touchstart",e=>{if(e.touches.length!==1)return;x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+ $("tabsWrap").addEventListener("touchend",e=>{
+  if(!x)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=0;
+  if(Math.abs(dx)<95||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const lists=data.lists.slice().sort((a,b)=>a.order-b.order),i=lists.findIndex(l=>l.id===activeListId),next=lists[i+(dx<0?1:-1)];
+  if(next){activeListId=next.id;render()}
+ },{passive:true});
 }
-setupSortable();
-loadData();
+window.addEventListener("online",()=>syncWithServer());window.addEventListener("offline",()=>setStatus("📡 Оффлайн · кэш"));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.onLine)syncWithServer()});
+setupSwipe();loadData();
 </script>
-
 <script>
-/* Офлайн-кэш интерфейса. API синхронизации Service Worker не перехватывает. */
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(registration => {
-        registration.update().catch(() => {});
-      })
-      .catch(error => console.log("Не удалось включить офлайн-кэш интерфейса", error));
-  });
+if("serviceWorker" in navigator && location.protocol==="https:"){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(r=>r.update().catch(()=>{})).catch(e=>console.log("SW",e)));
 }
 </script>
-
-</body>
-</html>
+</body></html>
