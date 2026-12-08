@@ -41,7 +41,7 @@ li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items
 <script src="./Sortable.min.js"></script>
 </head>
 <body>
-<h1>🛒 Список покупок <span class="version">v1.8.0</span></h1>
+
 <div id="tabsWrap">
   <div id="tabs" aria-label="Категории списков"></div>
   <button class="tabAdd" onclick="createList()" title="Создать список">＋</button>
@@ -85,7 +85,7 @@ function normalizeList(x,i){return {id:x.id||uid(),name:x.name||"Список "+
 function migrateLocal(raw){
   if(raw&&Array.isArray(raw.lists))return {data:{schemaVersion:2,revision:Number(raw.revision)||0,updatedAt:raw.updatedAt||"",lists:raw.lists.map(normalizeList)},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
   if(raw&&Array.isArray(raw.todo)&&Array.isArray(raw.done)){
-    return {data:{schemaVersion:2,revision:Number(raw.revision)||0,lists:[normalizeList({name:"Продукты",icon:"🛒",todo:raw.todo,done:raw.done},0)]},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
+    return {data:{schemaVersion:2,revision:Number(raw.revision)||0,lists:[normalizeList({name:"Список покупок",icon:"🛒",todo:raw.todo,done:raw.done},0)]},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
   }
   return null;
 }
@@ -242,8 +242,8 @@ function editUnit(id,status){
 function closeUnitModal(){$("unitModal").style.display="none"}
 function setupSwipe(){
  let x=0,y=0;
- $("tabsWrap").addEventListener("touchstart",e=>{if(e.touches.length!==1)return;x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
- $("tabsWrap").addEventListener("touchend",e=>{
+ $("tabs").addEventListener("touchstart",e=>{if(e.touches.length!==1)return;x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+ $("tabs").addEventListener("touchend",e=>{
   if(!x)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=0;
   if(Math.abs(dx)<95||Math.abs(dx)<Math.abs(dy)*1.5)return;
   const lists=data.lists.slice().sort((a,b)=>a.order-b.order),i=lists.findIndex(l=>l.id===activeListId),next=lists[i+(dx<0?1:-1)];
