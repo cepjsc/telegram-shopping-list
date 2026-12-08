@@ -1,11 +1,11 @@
 {
-  "version": "1.8.1",
+  "version": "1.8.2",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Исправлена первичная инициализация базы; старые покупки переносятся в категорию «Продукты».",
+  "releaseNotes": "Исправлены JavaScript-диалоги в Android и добавлено перетаскивание товаров между магазинами и внутри списков.",
   "files": {
     "index.html": {
-      "sha256": "b987566ddb14de7a7ece03aab5233311846b2a0783dd4b5e8023b69d8d2342c4",
-      "size": 22730
+      "sha256": "488c7296c84aedd248b83cc3b6f0602f30e5fbda1b02d320ccb79ebea2888152",
+      "size": 24536
     },
     "Sortable.min.js": {
       "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
