@@ -7,7 +7,7 @@
 <title>Список покупок</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#f7f7f7,#ededed);padding:16px 14px 100px;max-width:680px;margin:0 auto;color:#202124}
-h1{text-align:center;font-size:25px;margin:12px 0 18px}.version{font-size:12px;color:#888;font-weight:normal}
+h1{text-align:center;font-size:25px;margin:12px 0 18px}.version{font-size:12px;color:#888;font-weight:normal}#siteVersion{font-size:11px;color:#9299a2;font-weight:normal;margin-left:5px}
 #tabsWrap{display:flex;align-items:center;gap:7px;margin:0 -2px 14px;touch-action:pan-y}
 #tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1;padding:3px 1px 7px;overscroll-behavior-x:contain}
 #tabs::-webkit-scrollbar{display:none}.tab{border:0;background:#e4e6e9;color:#333;border-radius:13px;padding:11px 14px;white-space:nowrap;font-size:14px;min-height:42px}
@@ -20,7 +20,9 @@ h1{text-align:center;font-size:25px;margin:12px 0 18px}.version{font-size:12px;c
 .actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
 .actions button{border:0;background:white;border-radius:10px;padding:9px 12px;font-size:13px;color:#444}
 .sectionTitle{font-weight:bold;margin:22px 2px 9px;font-size:16px}
-.shopTitle{font-size:13px;font-weight:bold;color:#647080;margin:14px 4px 7px;display:flex;align-items:center;gap:6px}
+.shopGroup{background:#e8edf2;border:1px solid #d8e0e8;border-radius:16px;padding:10px;margin:12px 0 16px;box-shadow:0 2px 7px #26384a0a}
+.shopTitle{font-size:16px;font-weight:700;color:#263e55;margin:0 2px 10px;display:flex;align-items:center;gap:7px;padding:2px 3px 8px;border-bottom:1px solid #d1dbe5}
+.shopGroup ul{margin:0}.shopGroup li:last-child{margin-bottom:0}
 ul{list-style:none;padding:0;margin:0}
 li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items:center;gap:9px;border-radius:15px;font-size:16px;box-shadow:0 3px 10px #0000000b}
 .leftPart{display:flex;align-items:center;gap:9px;flex:1;min-width:0}.leftPart input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
@@ -34,7 +36,12 @@ li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items
 .sortable-ghost{opacity:.35}.sortable-chosen{box-shadow:0 5px 16px #0002}
 .fab{position:fixed;bottom:22px;right:max(20px,calc((100vw - 640px)/2));width:60px;height:60px;border-radius:50%;border:0;font-size:32px;background:linear-gradient(135deg,#477da8,#315c83);color:white;box-shadow:0 6px 18px #315c8344}
 .modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
-.modalContent{background:white;padding:20px;border-radius:18px;width:min(340px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px #0003}
+.modalContent{background:white;padding:20px;border-radius:18px;width:min(380px,100%);max-height:min(82vh,680px);overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px #0003}
+.shopManageRow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #edf0f3}
+.shopManageName{flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.shopManageRow button{border:0;border-radius:9px;padding:9px 11px;background:#eef2f6;font-size:14px}
+.shopManageRow .danger{background:#fff0f0;color:#b43b3b}
+.shopManageActions{display:flex;gap:8px}.shopManageActions button{flex:1}
 .modalContent input,.modalContent select{padding:11px;font-size:15px;border-radius:10px;border:1px solid #ddd;background:white}
 .modalContent button{padding:11px;border:0;border-radius:10px;font-size:15px}.primary{background:#315c83;color:white;font-weight:bold}.secondary{background:#eee}
 .empty{color:#999;text-align:center;padding:22px 8px;font-size:14px}
@@ -44,6 +51,7 @@ li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items
 </head>
 <body>
 
+<h1>🛒 Список покупок <span class="version" id="siteVersion">v…</span></h1>
 <div id="tabsWrap">
   <div id="tabs" aria-label="Категории списков"></div>
   <button class="tabAdd" onclick="createList()" title="Создать список">＋</button>
@@ -68,6 +76,16 @@ li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items
   <label style="font-size:13px;color:#666">Магазин</label><select id="shopInput"></select>
   <div style="display:flex;gap:9px"><button class="primary" onclick="addItem()" style="flex:1">Добавить</button><button class="secondary" onclick="closeModal()" style="flex:1">Отмена</button></div>
 </div></div>
+<div class="modal" id="shopManageModal"><div class="modalContent">
+  <b style="font-size:18px">🏪 Магазины этого списка</b>
+  <div id="shopManageList"></div>
+  <div class="shopManageActions"><button class="primary" onclick="openShopEditor(null)">＋ Добавить магазин</button><button class="secondary" onclick="closeShopManage()">Готово</button></div>
+</div></div>
+<div class="modal" id="shopEditorModal"><div class="modalContent">
+  <b id="shopEditorTitle">Новый магазин</b>
+  <input id="shopNameInput" placeholder="Название магазина" maxlength="60">
+  <div style="display:flex;gap:9px"><button class="primary" onclick="saveShopEditor()" style="flex:1">Сохранить</button><button class="secondary" onclick="closeShopEditor()" style="flex:1">Отмена</button></div>
+</div></div>
 <div class="modal" id="unitModal"><div class="modalContent">
   <b>Выберите единицу измерения</b>
   <div id="unitChoices"></div><button class="secondary" onclick="closeUnitModal()">Отмена</button>
@@ -77,7 +95,7 @@ const API_URL="https://script.google.com/macros/s/AKfycbxS1TAlGtBXdksEppy27IksJf
 const CACHE_KEY="shopping_list_cache_v2", OLD_CACHE_KEYS=["shopping_list_cache_v1","shopping_cache"];
 const ICONS=["🛒","💊","🏠","🎁","🐾","🚗","🧰","📦","🎨","⚽"];
 let data={schemaVersion:2,revision:0,lists:[]},activeListId=null,pendingSync=false,lastSync=0;
-let localRevision=0,syncInProgress=false,syncRequested=false,syncTimer=null,unitTarget=null;
+let localRevision=0,syncInProgress=false,syncRequested=false,syncTimer=null,unitTarget=null,editingShopId=null;
 const $=id=>document.getElementById(id);
 function uid(){return "id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -96,6 +114,7 @@ function writeCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({...data
 function setStatus(s,spin=false){$("syncStatus").textContent=s;$("syncIcon").classList.toggle("syncing",spin)}
 function timeText(){return lastSync?new Date(lastSync).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}
 function showSynced(){setStatus(lastSync?"☁️ "+timeText():"☁️ Синхр.")}
+async function loadSiteVersion(){try{const r=await fetch("./version.json?nocache="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("version");const m=await r.json();if(m&&m.version)$("siteVersion").textContent="v"+m.version}catch(e){$("siteVersion").textContent="версия недоступна"}}
 function ensureDefault(){if(!data.lists.length)data.lists=[normalizeList({name:"Продукты",icon:"🛒"},0)];if(!activeListId||!data.lists.some(x=>x.id===activeListId))activeListId=data.lists[0].id}
 function renderTabs(){
  const tabs=$("tabs");tabs.innerHTML="";
@@ -117,12 +136,12 @@ function groupItems(items,list,target){
  shopIds.forEach(shopId=>{
   const group=filtered.filter(x=>(x.shopId||null)===shopId);if(!group.length)return;
   used.add(shopId);
-  const title=document.createElement("div");title.className="shopTitle";title.textContent="🏪 "+shopName(list,shopId);root.appendChild(title);
-  const ul=document.createElement("ul");ul.dataset.status=target==="todoGroups"?"todo":"done";ul.dataset.shopId=shopId||"";group.forEach(item=>ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done")));root.appendChild(ul);setupSortable(ul,list,target==="todoGroups"?"todo":"done");
+  const block=document.createElement("section");block.className="shopGroup";const title=document.createElement("div");title.className="shopTitle";title.textContent="🏪 "+shopName(list,shopId);block.appendChild(title);
+  const ul=document.createElement("ul");ul.dataset.status=target==="todoGroups"?"todo":"done";ul.dataset.shopId=shopId||"";group.forEach(item=>ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done")));block.appendChild(ul);root.appendChild(block);setupSortable(ul,list,target==="todoGroups"?"todo":"done");
  });
  filtered.filter(x=>!used.has(x.shopId||null)).forEach(item=>{
-  const title=document.createElement("div");title.className="shopTitle";title.textContent="🏪 "+shopName(list,item.shopId);root.appendChild(title);
-  const ul=document.createElement("ul");ul.dataset.status=target==="todoGroups"?"todo":"done";ul.dataset.shopId=item.shopId||"";ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done"));root.appendChild(ul);setupSortable(ul,list,target==="todoGroups"?"todo":"done");
+  const block=document.createElement("section");block.className="shopGroup";const title=document.createElement("div");title.className="shopTitle";title.textContent="🏪 "+shopName(list,item.shopId);block.appendChild(title);
+  const ul=document.createElement("ul");ul.dataset.status=target==="todoGroups"?"todo":"done";ul.dataset.shopId=item.shopId||"";ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done"));block.appendChild(ul);root.appendChild(block);setupSortable(ul,list,target==="todoGroups"?"todo":"done");
  });
 }
 function makeItem(item,list,status){
@@ -234,23 +253,47 @@ function manageList(){
  else return;
  saveData();render();
 }
-function createShop(){
- const list=currentList();const name=prompt("Название магазина:");if(!name||!name.trim())return;
- if(list.shops.some(s=>s.name.toLowerCase()===name.trim().toLowerCase())){alert("Такой магазин уже есть в этом списке.");return}
- list.shops.push({id:uid(),name:name.trim(),order:list.shops.length});saveData();render();
-}
+function createShop(){openShopEditor(null)}
 function manageShops(){
- const list=currentList();if(!list.shops.length){alert("В этом списке пока нет магазинов.");return}
- const names=list.shops.map((s,i)=>(i+1)+". "+s.name).join("\n");
- const choice=prompt("Магазины:\n"+names+"\n\nВведи номер магазина для переименования или добавь новый через кнопку «＋ Магазин».");const index=Number(choice)-1;
- if(!Number.isInteger(index)||!list.shops[index])return;
- const shop=list.shops[index];const action=prompt("Магазин: "+shop.name+"\n1 — переименовать\n2 — удалить");
- if(action==="1"){const name=prompt("Новое название:",shop.name);if(name&&name.trim())shop.name=name.trim()}
- else if(action==="2"){
-  if(!confirm("Удалить магазин? Его товары останутся в списке, но станут «Без магазина»."))return;
-  list.shops=list.shops.filter(s=>s.id!==shop.id);[...list.todo,...list.done].forEach(i=>{if(i.shopId===shop.id)i.shopId=null});
- }
- else return;saveData();render();
+ const list=currentList();if(!list)return;
+ renderShopManager();
+ $("shopManageModal").style.display="flex";
+}
+function renderShopManager(){
+ const list=currentList(),root=$("shopManageList");root.innerHTML="";
+ if(!list||!list.shops.length){root.innerHTML='<div class="empty">Пока нет магазинов. Добавь первый магазин.</div>';return}
+ list.shops.slice().sort((a,b)=>a.order-b.order).forEach(shop=>{
+  const row=document.createElement("div");row.className="shopManageRow";
+  const name=document.createElement("div");name.className="shopManageName";name.textContent="🏪 "+shop.name;
+  const edit=document.createElement("button");edit.textContent="✏️ Изменить";edit.onclick=()=>openShopEditor(shop.id);
+  const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>removeShop(shop.id);
+  row.append(name,edit,del);root.appendChild(row);
+ });
+}
+function closeShopManage(){$("shopManageModal").style.display="none"}
+function openShopEditor(shopId){
+ editingShopId=shopId;
+ const list=currentList(),shop=shopId?list.shops.find(s=>s.id===shopId):null;
+ $("shopEditorTitle").textContent=shop?"Изменить магазин":"Новый магазин";
+ $("shopNameInput").value=shop?shop.name:"";
+ $("shopEditorModal").style.display="flex";
+ setTimeout(()=>$("shopNameInput").focus(),100);
+}
+function closeShopEditor(){$("shopEditorModal").style.display="none";editingShopId=null}
+function saveShopEditor(){
+ const list=currentList(),name=$("shopNameInput").value.trim();
+ if(!name){alert("Введи название магазина.");return}
+ if(list.shops.some(s=>s.id!==editingShopId&&s.name.toLowerCase()===name.toLowerCase())){alert("Такой магазин уже есть в этом списке.");return}
+ if(editingShopId){const shop=list.shops.find(s=>s.id===editingShopId);if(shop)shop.name=name}
+ else list.shops.push({id:uid(),name,order:list.shops.length});
+ saveData();render();closeShopEditor();renderShopManager();
+}
+function removeShop(shopId){
+ const list=currentList(),shop=list.shops.find(s=>s.id===shopId);if(!shop)return;
+ if(!confirm("Удалить магазин «"+shop.name+"»? Его товары останутся в списке, но станут «Без магазина»."))return;
+ list.shops=list.shops.filter(s=>s.id!==shopId);
+ [...list.todo,...list.done].forEach(item=>{if(item.shopId===shopId)item.shopId=null});
+ saveData();render();renderShopManager();
 }
 function openModal(){$("modal").style.display="flex";$("nameInput").value="";setTimeout(()=>$("nameInput").focus(),100)}
 function closeModal(){$("modal").style.display="none"}
@@ -287,7 +330,7 @@ function setupSwipe(){
 }
 window.addEventListener("online",()=>syncWithServer());window.addEventListener("offline",()=>setStatus("📡 Оффлайн · кэш"));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.onLine)syncWithServer()});
-setupSwipe();loadData();
+setupSwipe();loadSiteVersion();loadData();
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") {
