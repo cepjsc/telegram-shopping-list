@@ -4,11 +4,11 @@
   "releaseNotes": "Улучшено управление магазинами, визуально выделены группы товаров, версия отображается на странице сайта.",
   "files": {
     "index.html": {
-      "sha256": "56dd637a89ba7ff6f854c2486319c2626ec4d3de512bd1efed6943c333ec229a",
+      "sha256": "56cbb0c02a6b6f204284baa5ad29f9de3b22e034b5b87c62554cd5693ad89e41",
       "size": 27891
     },
     "Sortable.min.js": {
-      "sha256": "5d26b4f79d2c6737c45fd391396c4f055dfe7ed720a510f33b954efce40ef59e",
+      "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
       "size": 44136
     }
   }
