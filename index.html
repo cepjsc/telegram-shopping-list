@@ -85,7 +85,7 @@ function normalizeList(x,i){return {id:x.id||uid(),name:x.name||"Список "+
 function migrateLocal(raw){
   if(raw&&Array.isArray(raw.lists))return {data:{schemaVersion:2,revision:Number(raw.revision)||0,updatedAt:raw.updatedAt||"",lists:raw.lists.map(normalizeList)},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
   if(raw&&Array.isArray(raw.todo)&&Array.isArray(raw.done)){
-    return {data:{schemaVersion:2,revision:Number(raw.revision)||0,lists:[normalizeList({name:"Список покупок",icon:"🛒",todo:raw.todo,done:raw.done},0)]},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
+    return {data:{schemaVersion:2,revision:Number(raw.revision)||0,lists:[normalizeList({name:"Продукты",icon:"🛒",todo:raw.todo,done:raw.done},0)]},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
   }
   return null;
 }
