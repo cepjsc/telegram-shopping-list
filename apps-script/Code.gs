@@ -12,7 +12,7 @@ function doGet(e) {
   lock.waitLock(20000);
   try {
     let file = getDataFile_();
-    let data = parseData_(file.getBlob().getDataAsString());
+    let data = parseData_(file ? file.getBlob().getDataAsString() : null);
     const migrated = normalizeData_(data);
     if (migrated.changed || !file) {
       if (!file) file = DriveApp.createFile(DATA_FILE_NAME, JSON.stringify(migrated.data));
@@ -94,7 +94,7 @@ function normalizeData_(source) {
     const oldDone = Array.isArray(data.done) ? data.done : [];
     lists = [{
       id: Utilities.getUuid(),
-      name: 'Список покупок',
+      name: 'Продукты',
       icon: '🛒',
       order: 0,
       shops: [],
@@ -153,7 +153,7 @@ function normalizeItem_(item, index) {
 
 function applyLegacyUpdate_(current, incoming) {
   if (!current.lists.length) {
-    current.lists.push({ id: Utilities.getUuid(), name: 'Список покупок', icon: '🛒', order: 0, shops: [], todo: [], done: [] });
+    current.lists.push({ id: Utilities.getUuid(), name: 'Продукты', icon: '🛒', order: 0, shops: [], todo: [], done: [] });
   }
   const products = current.lists[0];
   products.todo = mergeLegacyItems_(incoming.todo, products.todo);
