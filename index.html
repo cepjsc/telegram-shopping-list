@@ -381,14 +381,11 @@ function setupSortable(ul,list,status){
  new Sortable(ul,{
   group:{name:"shopping-"+status,pull:true,put:true},
   handle:".dragHandle",
-  animation:100,
-  easing:"cubic-bezier(.2,.6,.3,1)",
+  animation:0,
   delay:180,
   delayOnTouchOnly:true,
   touchStartThreshold:4,
-  fallbackTolerance:5,
-  forceFallback:true,
-  fallbackOnBody:true,
+  forceFallback:false,
   onStart:function(){document.body.classList.add("sorting-items")},
   onEnd:function(evt){
    document.body.classList.remove("sorting-items");
@@ -670,3 +667,22 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 }
 </script>
 </body></html>
+
+/* Drag mode 1.9.2 — no visual effects while sorting */
+body.sorting-items .shopGroup,
+body.sorting-items .shopGroup li,
+body.sorting-items .shopGroup li *,
+body.sorting-items .sortable-ghost,
+body.sorting-items .sortable-chosen{
+ transition:none!important;
+ animation:none!important;
+ transform:none!important;
+ filter:none!important;
+ box-shadow:none!important;
+}
+body.sorting-items .sortable-ghost{
+ opacity:.28!important;
+ background:#29435c!important;
+ border:1px dashed #7799b8!important;
+}
+body.sorting-items .sortable-chosen{opacity:1!important;}
