@@ -1,11 +1,11 @@
 {
-  "version": "1.9.5",
+  "version": "1.9.6",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "При смене магазина у товара сохраняется текущая позиция прокрутки.",
+  "releaseNotes": "Добавлен учёт стоимости покупок, история цен по магазинам и отчёт о расходах.",
   "files": {
     "index.html": {
-      "sha256": "d6c6f70b3d11bda81ca0885e59bf3bd1b7de672e35e302afa802abd8a20a143b",
-      "size": 53351
+      "sha256": "8b6c1100bf024a55ea1aa08ac21c7d15986a4edbb3091b0e153e881f4da3d466",
+      "size": 66268
     },
     "Sortable.min.js": {
       "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
