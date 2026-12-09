@@ -1,11 +1,11 @@
 {
-  "version": "1.9.4",
+  "version": "1.9.5",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Сохранение позиции прокрутки при перемещении товаров между списками «Нужно купить» и «Куплено».",
+  "releaseNotes": "При смене магазина у товара сохраняется текущая позиция прокрутки.",
   "files": {
     "index.html": {
-      "sha256": "93a5daa5f5658cca09077bac359db3de27a0512112a22f0ce0f16bfd88a280f7",
-      "size": 52549
+      "sha256": "d6c6f70b3d11bda81ca0885e59bf3bd1b7de672e35e302afa802abd8a20a143b",
+      "size": 53351
     },
     "Sortable.min.js": {
       "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
