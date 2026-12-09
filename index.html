@@ -21,6 +21,7 @@ h1{text-align:center;font-size:25px;margin:12px 0 18px}.version{font-size:12px;c
 .actions button{border:0;background:white;border-radius:10px;padding:9px 12px;font-size:13px;color:#444}
 .sectionTitle{font-weight:bold;margin:22px 2px 9px;font-size:16px}
 .shopGroup{background:#e8edf2;border:1px solid #d8e0e8;border-radius:16px;padding:10px;margin:12px 0 16px;box-shadow:0 2px 7px #26384a0a}
+.groupDragHandle{color:#91a0ae;font-size:20px;line-height:1;padding:2px 5px 2px 1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex-shrink:0}.groupDragHandle:active{cursor:grabbing}
 .shopTitle{font-size:16px;font-weight:700;color:#263e55;margin:0 2px 10px;display:flex;align-items:center;gap:7px;padding:2px 3px 8px;border-bottom:1px solid #d1dbe5}
 .shopGroup ul{margin:0}.shopGroup li:last-child{margin-bottom:0}
 ul{list-style:none;padding:0;margin:0}
@@ -138,7 +139,10 @@ function renderShopSelect(){
 }
 function shopName(list,id){return id?(list.shops.find(s=>s.id===id)?.name||"Магазин удалён"):"Без магазина"}
 function groupItems(items,list,target){
- const root=$(target);root.innerHTML="";const q=$("searchInput").value.trim().toLowerCase();
+ const root=$(target);
+ if(root._groupSortable){root._groupSortable.destroy();root._groupSortable=null}
+ root.innerHTML="";
+ const q=$("searchInput").value.trim().toLowerCase();
  const filtered=items.map((x,i)=>({...x,_index:i})).filter(x=>!q||x.name.toLowerCase().includes(q));
  if(!filtered.length){root.innerHTML='<div class="empty">'+(q?"Ничего не найдено":"Пока пусто")+'</div>';return}
  const shopIds=[...list.shops.slice().sort((a,b)=>a.order-b.order).map(s=>s.id),null];
@@ -146,13 +150,44 @@ function groupItems(items,list,target){
  shopIds.forEach(shopId=>{
   const group=filtered.filter(x=>(x.shopId||null)===shopId);if(!group.length)return;
   used.add(shopId);
-  const block=document.createElement("section");block.className="shopGroup";const title=document.createElement("div");title.className="shopTitle";title.textContent="🏪 "+shopName(list,shopId);block.appendChild(title);
-  const ul=document.createElement("ul");ul.dataset.status=target==="todoGroups"?"todo":"done";ul.dataset.shopId=shopId||"";group.forEach(item=>ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done")));block.appendChild(ul);root.appendChild(block);setupSortable(ul,list,target==="todoGroups"?"todo":"done");
+  const block=document.createElement("section");block.className="shopGroup";block.dataset.shopId=shopId||"";
+  const title=document.createElement("div");title.className="shopTitle";
+  if(shopId&&!q){const drag=document.createElement("span");drag.className="groupDragHandle";drag.textContent="⠿";drag.title="Перетащить всю группу магазина";drag.setAttribute("aria-label","Перетащить группу магазина");title.appendChild(drag)}
+  const titleText=document.createElement("span");titleText.textContent="🏪 "+shopName(list,shopId);title.appendChild(titleText);block.appendChild(title);
+  const ul=document.createElement("ul");ul.dataset.status=target==="todoGroups"?"todo":"done";ul.dataset.shopId=shopId||"";
+  group.forEach(item=>ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done")));
+  block.appendChild(ul);root.appendChild(block);setupSortable(ul,list,target==="todoGroups"?"todo":"done");
  });
  filtered.filter(x=>!used.has(x.shopId||null)).forEach(item=>{
-  const block=document.createElement("section");block.className="shopGroup";const title=document.createElement("div");title.className="shopTitle";title.textContent="🏪 "+shopName(list,item.shopId);block.appendChild(title);
-  const ul=document.createElement("ul");ul.dataset.status=target==="todoGroups"?"todo":"done";ul.dataset.shopId=item.shopId||"";ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done"));block.appendChild(ul);root.appendChild(block);setupSortable(ul,list,target==="todoGroups"?"todo":"done");
+  const block=document.createElement("section");block.className="shopGroup";block.dataset.shopId=item.shopId||"";
+  const title=document.createElement("div");title.className="shopTitle";
+  if(item.shopId&&!q){const drag=document.createElement("span");drag.className="groupDragHandle";drag.textContent="⠿";drag.title="Перетащить всю группу магазина";title.appendChild(drag)}
+  const titleText=document.createElement("span");titleText.textContent="🏪 "+shopName(list,item.shopId);title.appendChild(titleText);block.appendChild(title);
+  const ul=document.createElement("ul");ul.dataset.status=target==="todoGroups"?"todo":"done";ul.dataset.shopId=item.shopId||"";
+  ul.appendChild(makeItem(item,list,target==="todoGroups"?"todo":"done"));block.appendChild(ul);root.appendChild(block);setupSortable(ul,list,target==="todoGroups"?"todo":"done");
  });
+ if(!q&&typeof Sortable!=="undefined"){
+  root._groupSortable=new Sortable(root,{
+   draggable:".shopGroup[data-shop-id]:not([data-shop-id=''])",
+   handle:".groupDragHandle",
+   animation:180,
+   delay:180,
+   delayOnTouchOnly:true,
+   touchStartThreshold:4,
+   forceFallback:true,
+   fallbackOnBody:true,
+   onEnd:function(){
+    const active=currentList();if(!active||active.id!==list.id)return;
+    const visibleIds=Array.from(root.querySelectorAll(".shopGroup[data-shop-id]")).map(block=>block.dataset.shopId).filter(id=>id&&active.shops.some(shop=>shop.id===id));
+    const visibleSet=new Set(visibleIds);
+    const fullOrder=active.shops.slice().sort((a,b)=>a.order-b.order).map(shop=>shop.id);
+    let cursor=0;
+    const merged=fullOrder.map(id=>visibleSet.has(id)?visibleIds[cursor++]:id);
+    merged.forEach((id,index)=>{const shop=active.shops.find(item=>item.id===id);if(shop)shop.order=index});
+    saveData();render();
+   }
+  });
+ }
 }
 function makeItem(item,list,status){
  const li=document.createElement("li");li.dataset.id=item.id;
