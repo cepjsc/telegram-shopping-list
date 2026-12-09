@@ -441,11 +441,13 @@ function setupSwipe(){
    area.style.transform="translateX("+lastDx+"px)";
   }
  },{passive:false});
- const finish=()=>{
+ const finish=(cancelled=false)=>{
   if(!tracking)return;
   tracking=false;area.classList.remove("swiping");
   const dx=startX?lastDx:0;startX=0;
-  if(horizontal&&Math.abs(dx)>=105){
+  const lists=orderedLists(),index=lists.findIndex(l=>l.id===activeListId);
+  const hasNext=dx<0?index<lists.length-1:index>0;
+  if(!cancelled&&horizontal&&hasNext&&Math.abs(dx)>=105){
    const direction=dx<0?-1:1;
    area.style.transition="transform .2s cubic-bezier(.22,.75,.25,1)";
    area.style.transform="translateX("+(direction<0?-window.innerWidth:window.innerWidth)+"px)";
@@ -464,8 +466,8 @@ function setupSwipe(){
   }
   horizontal=false;lastDx=0;
  };
- area.addEventListener("touchend",finish,{passive:true});
- area.addEventListener("touchcancel",finish,{passive:true});
+ area.addEventListener("touchend",()=>finish(false),{passive:true});
+ area.addEventListener("touchcancel",()=>finish(true),{passive:true});
 }
 window.addEventListener("online",()=>syncWithServer());window.addEventListener("offline",()=>setStatus("📡 Оффлайн · кэш"));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.onLine)syncWithServer()});
