@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f4f5f7">
+<meta name="theme-color" content="#0b1019">
 <title>Список покупок</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#f7f7f7,#ededed);padding:16px 14px 100px;max-width:680px;margin:0 auto;color:#202124}
@@ -86,6 +86,58 @@ li{background:var(--surface);padding:10px 10px;margin-bottom:7px;border:1px soli
 .primary{background:var(--accent)}
 .manageIconBtn{background:#f0f3f6;border:1px solid #e7ebf0}
 @media(max-width:390px){body{padding-left:9px;padding-right:9px}#headerTools{gap:1px}.headerIconButton{width:31px;height:33px}#siteVersion{font-size:9px;padding:0 1px}.tab{padding:8px 9px;font-size:12px}li{padding:9px 7px;gap:5px}}
+
+
+/* Midnight premium card redesign */
+:root{color-scheme:dark;--ink:#edf3fb;--muted:#8795a8;--line:#263346;--surface:#151e2b;--canvas:#0b111b;--accent:#70b7ff;--accent-soft:#172b40}
+html,body{background:#0b111b}
+body{background:radial-gradient(ellipse at 50% -18%,#20334b 0%,#111b2a 36%,#0b111b 76%);color:var(--ink)}
+.tab{color:#9aa9bb}
+.tab.active{background:linear-gradient(135deg,#263f5a,#1a2c40);color:#eaf5ff;border-color:#385674;box-shadow:0 5px 16px #0005,inset 0 1px #ffffff12}
+.headerIconButton{color:#a8bdd2;background:linear-gradient(145deg,#172434,#111b28);border:1px solid #29394c;box-shadow:0 2px 6px #0003}
+.headerIconButton:active{background:#263b52}
+#siteVersion{color:#8294a9}#syncIcon{color:#8fc9ff}
+#searchInput{background:linear-gradient(145deg,#172333,#121c29);border:1px solid #2b3a4d;color:#eef5fc;box-shadow:0 5px 15px #0002}
+#searchInput::placeholder{color:#8291a4}
+#searchInput:focus{border-color:#5287b5;box-shadow:0 0 0 3px #4c9fe51c}
+#clearSearch{background:#263548;color:#c5d7e9}
+.sectionTitle{color:#d8e4f2;font-size:14px;font-weight:750;letter-spacing:.025em}
+.shopGroup{position:relative;overflow:hidden;background:linear-gradient(145deg,#1b2b3d 0%,#152232 54%,#111c2a 100%);border:1px solid #30445a;border-radius:17px;padding:10px;margin:10px 0 13px;box-shadow:0 9px 24px #0004,inset 0 1px #ffffff0b}
+.shopGroup:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#8fc7f766,transparent);pointer-events:none}
+.shopTitle{position:relative;color:#dcecff;font-size:14px;font-weight:720;letter-spacing:.01em;border-bottom:1px solid #34485e;padding:3px 4px 9px;margin:0 2px 8px}
+.groupDragHandle{color:#91b5d5}
+.shopGroup li{background:linear-gradient(145deg,#202d3d 0%,#192534 100%);border:1px solid #304154;color:#e8eff8;border-radius:12px;box-shadow:0 3px 9px #0002,inset 0 1px #ffffff08}
+.shopGroup li:active{border-color:#52799c}
+.leftPart input[type=checkbox]{accent-color:#65b8ff}
+.itemName{color:#e8eff8;font-weight:560}
+.dragHandle{color:#7790aa}
+.itemAmount{background:linear-gradient(145deg,#111c29,#172536);border:1px solid #304154;border-radius:9px}
+.itemAmount button{background:#26394d;color:#d9ebfb;border:1px solid #38516a}
+.amountInput{color:#f1f7ff}.unitBtn{color:#9fb3c8}
+.shopSelect{background:#142131;border:1px solid #34495f;color:#c8d9ea}
+.shopSelect option{background:#172434;color:#edf4fc}
+.deleteBtn{color:#ff9b9b}
+.doneList li{background:linear-gradient(145deg,#17212d,#131c27);border-color:#293746;opacity:.72}
+.doneList .itemName{color:#9aa8b8}
+.empty{color:#8190a3}
+.fab{background:linear-gradient(135deg,#65c8ef 0%,#4c8ee8 48%,#8068df 100%);color:#071321;box-shadow:0 8px 24px #397edb55,0 0 0 1px #a5dcff55;font-weight:500}
+.modal{background:#030811b8;backdrop-filter:blur(9px)}
+.modalContent{background:linear-gradient(155deg,#1b2939,#111b28 78%);border:1px solid #35495e;color:#edf4fc;box-shadow:0 24px 70px #0009,inset 0 1px #ffffff0c}
+.modalContent>b{color:#f0f6ff}
+.modalContent input,.modalContent select{background:#101b28;border:1px solid #34485e;color:#eef5fc}
+.modalContent input::placeholder{color:#7f90a4}
+.modalContent label{color:#9eafc2!important}
+.modalContent button{color:#eaf3fc}
+.primary{background:linear-gradient(135deg,#4d9de0,#3972bd);color:#061321;border:1px solid #6ab5f0;box-shadow:0 4px 12px #2365a344}
+.secondary{background:#263548;color:#cbd9e8;border:1px solid #3a4d62!important}
+.shopManageRow,.listManageRow{border-bottom-color:#2a394b}
+.shopManageName,.listManageName{color:#e5effa}
+.manageDrag{color:#819bb5}
+.manageIconBtn{background:linear-gradient(145deg,#26394d,#1b2a3a);border:1px solid #3a5068;color:#e5f1fc}
+.manageDeleteBtn{background:linear-gradient(145deg,#482a35,#35212b);border-color:#70404d;color:#ffb1b8}
+.sortable-ghost{opacity:.3!important;background:#3c6387!important}
+.sortable-chosen{box-shadow:0 10px 28px #0008!important}
+@media(max-width:390px){.shopGroup{padding:8px}.shopTitle{padding-bottom:8px}.shopGroup li{padding:9px 7px}}
 
 </style>
 <script src="./Sortable.min.js"></script>
