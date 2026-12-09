@@ -190,6 +190,18 @@ body.ui-entering li:nth-child(3){animation-delay:.05s}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Drag performance + circular category navigation */
+.shopGroup li{transition:background-color .16s ease,border-color .16s ease,opacity .16s ease!important}
+.shopGroup li:active{transform:none!important;box-shadow:none!important}
+body.sorting-items .shopGroup li,
+body.sorting-items .shopGroup li *{transition:none!important;animation:none!important}
+body.sorting-items .sortable-ghost,
+body.sorting-items .sortable-chosen{transition:none!important;animation:none!important}
+#tabs{scroll-behavior:smooth;scroll-padding-inline:12px}
+.tab{flex-shrink:0}
+#pageSwipe{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
 </style>
 <script src="./Sortable.min.js"></script>
 </head>
@@ -274,8 +286,14 @@ function ensureDefault(){if(!data.lists.length)data.lists=[normalizeList({name:"
 function renderTabs(){
  const tabs=$("tabs");tabs.innerHTML="";
  data.lists.slice().sort((a,b)=>a.order-b.order).forEach(list=>{
-  const b=document.createElement("button");b.className="tab"+(list.id===activeListId?" active":"");b.textContent=list.icon+" "+list.name;b.onclick=()=>{activeListId=list.id;render();};tabs.appendChild(b);
+  const b=document.createElement("button");
+  b.className="tab"+(list.id===activeListId?" active":"");
+  b.textContent=list.icon+" "+list.name;
+  b.onclick=()=>navigateToList(list.id);
+  tabs.appendChild(b);
  });
+ const active=tabs.querySelector(".tab.active");
+ if(active)requestAnimationFrame(()=>active.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"}));
 }
 function renderShopSelect(){
  const list=currentList();const select=$("shopInput");select.innerHTML='<option value="">Без магазина</option>';
@@ -363,14 +381,17 @@ function setupSortable(ul,list,status){
  new Sortable(ul,{
   group:{name:"shopping-"+status,pull:true,put:true},
   handle:".dragHandle",
-  animation:160,
+  animation:100,
+  easing:"cubic-bezier(.2,.6,.3,1)",
   delay:180,
   delayOnTouchOnly:true,
   touchStartThreshold:4,
   fallbackTolerance:5,
   forceFallback:true,
   fallbackOnBody:true,
+  onStart:function(){document.body.classList.add("sorting-items")},
   onEnd:function(evt){
+   document.body.classList.remove("sorting-items");
    const active=currentList();
    if(!active||active.id!==list.id)return;
    const moved=active[status].find(x=>x.id===evt.item.dataset.id);
@@ -539,8 +560,40 @@ function editUnit(id,status){
 function closeUnitModal(){$("unitModal").style.display="none"}
 function orderedLists(){return data.lists.slice().sort((a,b)=>a.order-b.order)}
 function changeListByDirection(dx){
- const lists=orderedLists(),i=lists.findIndex(l=>l.id===activeListId),next=lists[i+(dx<0?1:-1)];
- if(next){activeListId=next.id;render()}
+ const lists=orderedLists();
+ if(lists.length<2)return;
+ const i=Math.max(0,lists.findIndex(l=>l.id===activeListId));
+ const step=dx<0?1:-1;
+ const nextIndex=(i+step+lists.length)%lists.length;
+ switchListAnimated(lists[nextIndex].id,step);
+}
+function navigateToList(listId){
+ if(listId===activeListId)return;
+ const lists=orderedLists(),from=lists.findIndex(l=>l.id===activeListId),to=lists.findIndex(l=>l.id===listId);
+ if(to<0)return;
+ const forward=(to-from+lists.length)%lists.length;
+ const backward=(from-to+lists.length)%lists.length;
+ const direction=forward<=backward?1:-1;
+ switchListAnimated(listId,direction);
+}
+function switchListAnimated(listId,direction){
+ const area=$("pageSwipe");
+ if(!area||listId===activeListId){activeListId=listId;render();return}
+ area.style.transition="transform .19s cubic-bezier(.22,.75,.25,1),opacity .16s ease";
+ area.style.transform="translateX("+(-direction*window.innerWidth*.32)+"px)";
+ area.style.opacity=".35";
+ setTimeout(()=>{
+  activeListId=listId;
+  render();
+  area.style.transition="none";
+  area.style.transform="translateX("+(direction*window.innerWidth*.28)+"px)";
+  area.style.opacity=".45";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   area.style.transition="transform .23s cubic-bezier(.22,.75,.25,1),opacity .2s ease";
+   area.style.transform="translateX(0)";
+   area.style.opacity="1";
+  }));
+ },190);
 }
 function onSearchInput(){
  const value=$("searchInput").value;
@@ -584,9 +637,8 @@ function setupSwipe(){
  const finish=(cancelled=false)=>{
   if(!tracking)return;
   tracking=false;area.classList.remove("swiping");
-  const dx=lastRawDx,lists=orderedLists(),index=lists.findIndex(l=>l.id===activeListId);
-  const hasNext=dx<0?index<lists.length-1:index>0;
-  if(!cancelled&&horizontal&&hasNext&&Math.abs(dx)>=threshold()){
+  const dx=lastRawDx,lists=orderedLists();
+  if(!cancelled&&horizontal&&lists.length>1&&Math.abs(dx)>=threshold()){
    const direction=dx<0?-1:1;
    area.style.transition="transform .2s cubic-bezier(.22,.75,.25,1)";
    area.style.transform="translateX("+(direction<0?-window.innerWidth:window.innerWidth)+"px)";
