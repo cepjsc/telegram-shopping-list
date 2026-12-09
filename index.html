@@ -553,7 +553,7 @@ function removeShop(shopId){
  const list=currentList(),shop=list.shops.find(s=>s.id===shopId);if(!shop)return;
  if(!confirm("Удалить магазин «"+shop.name+"»? Его товары останутся в списке, но станут «Без магазина»."))return;
  list.shops=list.shops.filter(s=>s.id!==shopId);
- [...list.todo,...list.done].forEach(item=>{if(item.shopId===shopId)item.shopId=null});
+ [...list.todo,...list.done].forEach(item=>{if(item.shopId===shopId)item.shopId=null;if(item.purchase?.shopId===shopId)item.purchase.shopId=null});
  saveData();render();renderShopManager();
 }
 function openModal(){$("modal").style.display="flex";$("nameInput").value="";setTimeout(()=>$("nameInput").focus(),100)}
