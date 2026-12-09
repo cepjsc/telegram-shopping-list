@@ -557,7 +557,23 @@ function toggleDone(id,status){
   if(restored){const shift=restored.getBoundingClientRect().top-anchorTop;if(Math.abs(shift)>1)window.scrollBy(0,shift)}
  });
 }function deleteDone(id){const list=currentList();list.done=list.done.filter(x=>x.id!==id);saveData();render()}
-function changeShop(id,status,shopId){const item=findItem(id,status);if(!item)return;item.shopId=shopId||null;saveData();render()}
+function changeShop(id,status,shopId){
+ const item=findItem(id,status);if(!item)return;
+ const sourceRoot=$(status==="done"?"doneGroups":"todoGroups");
+ const rows=Array.from(sourceRoot.querySelectorAll("li[data-id]"));
+ const rowIndex=rows.findIndex(row=>row.dataset.id===id);
+ const anchor=rows[rowIndex+1]||rows[rowIndex-1];
+ const anchorId=anchor?.dataset.id||null;
+ const anchorTop=anchor?anchor.getBoundingClientRect().top:(sourceRoot.previousElementSibling?.getBoundingClientRect().top??0);
+ const anchorTitle=!anchor;
+ item.shopId=shopId||null;saveData();render();
+ requestAnimationFrame(()=>{
+  let restored=null;
+  if(anchorId)restored=Array.from(sourceRoot.querySelectorAll("li[data-id]")).find(row=>row.dataset.id===anchorId);
+  else if(anchorTitle)restored=sourceRoot.previousElementSibling;
+  if(restored){const shift=restored.getBoundingClientRect().top-anchorTop;if(Math.abs(shift)>1)window.scrollBy(0,shift)}
+ });
+}
 function changeAmount(id,delta){const item=findItem(id,"todo");if(!item)return;let n=Number(item.amount)||1;n=Math.max(.5,n+(delta>0?(n<1?.5:1):-(n>1?1:.5)));item.amount=Math.round(n*10)/10;saveData();render()}
 function setAmount(id,value){const item=findItem(id,"todo"),n=Number(String(value).replace(",","."));if(item&&n>0){item.amount=n;saveData();render()}}
 function editName(id,status){const item=findItem(id,status);if(!item)return;const name=prompt("Название товара:",item.name);if(name&&name.trim()){item.name=name.trim();saveData();render()}}
