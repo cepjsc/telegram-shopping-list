@@ -1,11 +1,11 @@
 {
-  "version": "1.9.6",
+  "version": "1.9.7",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Добавлен учёт стоимости покупок, история цен по магазинам и отчёт о расходах.",
+  "releaseNotes": "Добавлены несколько цен и составные покупки с отдельной историей цен для компонентов.",
   "files": {
     "index.html": {
-      "sha256": "3968f0ca12ee60be9da986a977b333b0ddf1a062f0f8dc8c52542ea41145fae8",
-      "size": 66328
+      "sha256": "60ebe88d3e63391f1fcd88c2579612b2c85623010b86dd4c8459bccf6b7918d3",
+      "size": {}
     },
     "Sortable.min.js": {
       "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
