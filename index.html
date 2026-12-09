@@ -139,6 +139,57 @@ body{background:radial-gradient(ellipse at 50% -18%,#20334b 0%,#111b2a 36%,#0b11
 .sortable-chosen{box-shadow:0 10px 28px #0008!important}
 @media(max-width:390px){.shopGroup{padding:8px}.shopTitle{padding-bottom:8px}.shopGroup li{padding:9px 7px}}
 
+
+/* Motion polish 1.9.0 */
+button,.tab,.headerIconButton,.fab,.manageIconBtn,.itemAmount button,.deleteBtn,.unitBtn{
+ transition:transform .16s cubic-bezier(.2,.7,.25,1),background-color .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease,filter .18s ease;
+ -webkit-tap-highlight-color:transparent;
+}
+button:active,.tab:active,.headerIconButton:active,.fab:active,.manageIconBtn:active,.itemAmount button:active{transform:scale(.955);filter:brightness(1.12)}
+.tab{transition:transform .2s cubic-bezier(.2,.7,.25,1),background .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease}
+.tab.active{transform:translateY(-1px)}
+.shopGroup{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,filter .22s ease}
+.shopGroup:active{border-color:#52799c;box-shadow:0 12px 28px #0006,inset 0 1px #ffffff12}
+.shopTitle{transition:color .2s ease,border-color .2s ease}
+.shopGroup li{transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease,opacity .2s ease}
+.shopGroup li:active{transform:scale(.992);border-color:#5a86ad;box-shadow:0 5px 14px #0004}
+.leftPart input[type=checkbox]{transform:scale(1);transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s ease}
+.leftPart input[type=checkbox]:checked{animation:checkTap .28s ease}
+@keyframes checkTap{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
+.doneList li{transition:opacity .22s ease,background .22s ease,border-color .22s ease}
+.itemName{transition:color .2s ease,opacity .2s ease}
+.fab{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,filter .2s ease}
+.fab:active{transform:scale(.92) rotate(5deg);box-shadow:0 3px 10px #397edb44}
+#syncIcon{display:inline-block;transform-origin:center;transition:color .2s ease}
+#pageSwipe{transition:transform .22s cubic-bezier(.22,.75,.25,1),opacity .18s ease}
+#pageSwipe.swiping{opacity:.94}
+.modal{opacity:0;transition:opacity .2s ease,display .2s allow-discrete}
+.modal[style*="display: flex"]{opacity:1;animation:modalBackdropIn .2s ease both}
+.modalContent{transform:translateY(12px) scale(.985);transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.modal[style*="display: flex"] .modalContent{transform:translateY(0) scale(1);animation:modalCardIn .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes modalBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes modalCardIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+.shopManageRow,.listManageRow{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.shopManageRow:active,.listManageRow:active{background:#26394d55}
+.sortable-ghost{transform:scale(.985);filter:brightness(1.18);border:1px dashed #75bfff!important}
+.sortable-chosen{transform:scale(1.015);z-index:2}
+body.ui-entering .shopGroup{animation:shopEnter .34s cubic-bezier(.2,.75,.25,1) both}
+body.ui-entering .shopGroup:nth-child(2){animation-delay:.045s}
+body.ui-entering .shopGroup:nth-child(3){animation-delay:.09s}
+body.ui-entering li{animation:itemEnter .28s cubic-bezier(.2,.75,.25,1) both}
+body.ui-entering li:nth-child(2){animation-delay:.025s}
+body.ui-entering li:nth-child(3){animation-delay:.05s}
+@keyframes shopEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes itemEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover){
+ .shopGroup:hover{border-color:#405b77;box-shadow:0 12px 28px #0005,inset 0 1px #ffffff10}
+ .shopGroup li:hover{border-color:#405a73;box-shadow:0 5px 14px #0003}
+ .headerIconButton:hover,.manageIconBtn:hover{border-color:#49627d;filter:brightness(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 <script src="./Sortable.min.js"></script>
 </head>
@@ -338,7 +389,8 @@ function setupSortable(ul,list,status){
   }
  });
 }
-function render(){ensureDefault();renderTabs();renderShopSelect();const list=currentList();groupItems(list.todo,list,"todoGroups");groupItems(list.done,list,"doneGroups")}
+let uiInitialAnimationPending=true;
+function render(){ensureDefault();renderTabs();renderShopSelect();const list=currentList();groupItems(list.todo,list,"todoGroups");groupItems(list.done,list,"doneGroups");if(uiInitialAnimationPending){document.body.classList.add("ui-entering");uiInitialAnimationPending=false;setTimeout(()=>document.body.classList.remove("ui-entering"),500)}}
 function saveData(){localRevision++;pendingSync=true;writeCache();setStatus(navigator.onLine?"⏳ Отправка…":"⏳ Сохранено офлайн");clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncWithServer(),800)}
 function payload(){return {...data,baseRevision:data.revision}}
 async function loadData(){
