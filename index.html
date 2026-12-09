@@ -43,6 +43,11 @@ li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items
 .manageDrag{font-size:21px;color:#aab3bd;padding:7px 5px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .manageIconBtn{width:38px;height:38px;flex-shrink:0;border:0;border-radius:10px;background:#eef2f6;font-size:19px;padding:0}
 .manageDeleteBtn{background:#fff0f0;color:#b43b3b}
+.costToggle{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #34485e;border-radius:12px;background:#142131;color:#e5effa;font-size:14px}.costToggle input{width:19px;height:19px;accent-color:#65b8ff}.costToggle span{display:flex;flex-direction:column;gap:3px}.costToggle small{font-size:11px;color:#91a2b6;font-weight:400}
+.fieldLabel{font-size:12px;color:#9fb1c5;font-weight:650;margin-bottom:-7px}.purchaseProduct{padding:10px 12px;border-radius:11px;background:#142335;border:1px solid #34485e;color:#eaf4ff;font-weight:650}.purchasePriceRow,.purchaseQtyRow{display:flex;gap:8px;align-items:center}.purchasePriceRow input,.purchasePriceRow select{min-width:0}.purchasePriceRow input{flex:1}.purchasePriceRow select{flex:1.15}.purchaseQtyRow input{flex:1}.purchaseQtyRow span{min-width:48px;color:#b7c8da;font-weight:650}.purchaseTotal{display:flex;align-items:center;justify-content:space-between;padding:13px;border-radius:12px;background:linear-gradient(135deg,#18334a,#17283a);border:1px solid #3c5b78}.purchaseTotal b{font-size:21px;color:#9bd2ff;font-variant-numeric:tabular-nums}.purchaseHint{font-size:11px;line-height:1.4;color:#91a2b6}.purchaseActions{display:flex;gap:8px}.purchaseActions button{flex:1}.expenseReportContent{max-height:86vh}.expenseShop{padding:11px 0;border-bottom:1px solid #2a3c50}.expenseShop:last-child{border-bottom:0}.expenseShopHead{display:flex;justify-content:space-between;gap:8px;color:#dcecff;font-weight:700;margin-bottom:8px}.expenseRow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:#c5d3e2;font-size:12px}.expenseRow span:first-child{min-width:0;overflow-wrap:anywhere}.expenseRow b{white-space:nowrap;color:#eaf4ff}.expenseNoPrice{color:#8798aa;font-style:italic}.expenseEmpty{color:#91a2b6;text-align:center;padding:18px 4px;font-size:13px}
+#expenseBar{display:none;position:fixed;z-index:6;left:12px;right:12px;bottom:10px;width:min(656px,calc(100% - 24px));margin:0 auto;padding:10px 14px;min-height:62px;border:1px solid #385674;border-radius:16px;background:linear-gradient(120deg,#1d354b,#142537 72%);box-shadow:0 9px 28px #0008,inset 0 1px #ffffff12;color:#eaf4ff;align-items:center;justify-content:space-between;text-align:left;gap:12px}
+.expenseBarMain,.expenseBarMeta{display:flex;flex-direction:column;gap:3px}.expenseBarMain small,.expenseBarMeta small{font-size:9px;letter-spacing:.09em;color:#93a9bf}.expenseBarMain b{font-size:19px;font-variant-numeric:tabular-nums;color:#a8d9ff}.expenseBarMeta{text-align:right}.expenseBarMeta b{font-size:12px;color:#eaf4ff}.fab.costs-enabled{bottom:88px}
+@media(max-width:390px){#expenseBar{left:9px;right:9px;width:calc(100% - 18px);padding:9px 11px}.expenseBarMain b{font-size:17px}}
 .shopManageRow:last-child,.listManageRow:last-child{border-bottom:0}
 .shopManageActions{display:flex;gap:8px}.shopManageActions button{flex:1}
 .modalContent input,.modalContent select{padding:11px;font-size:15px;border-radius:10px;border:1px solid #ddd;background:white}
@@ -194,6 +199,7 @@ body.ui-entering li:nth-child(3){animation-delay:.05s}
 /* Drag performance + circular category navigation */
 .shopGroup li{transition:background-color .16s ease,border-color .16s ease,opacity .16s ease!important}
 .shopGroup li:active{transform:none!important;box-shadow:none!important}
+#expenseBar:active{transform:scale(.99);filter:brightness(1.08)}
 body.sorting-items .shopGroup li,
 body.sorting-items .shopGroup li *{transition:none!important;animation:none!important}
 body.sorting-items .sortable-ghost,
@@ -226,7 +232,8 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
 <div class="sectionTitle">✅ Куплено</div><div id="doneGroups" class="doneList"></div>
 </div>
 </div>
-<button class="fab" onclick="openModal()">＋</button>
+<button class="fab" id="addFab" onclick="openModal()">＋</button>
+<button id="expenseBar" onclick="openExpenseReport()" aria-label="Открыть отчёт о расходах"><span class="expenseBarMain"><small>ПОТРАЧЕНО</small><b id="expenseTotal">0 ₽</b></span><span class="expenseBarMeta"><b id="expenseCount">0 товаров</b><small>Посмотреть чек ›</small></span></button>
 
 <div class="modal" id="modal"><div class="modalContent">
   <b style="text-align:center">➕ Новый товар</b>
@@ -251,11 +258,28 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
 <div class="modal" id="listEditorModal"><div class="modalContent">
   <b id="listEditorTitle">Новая категория</b><input id="listNameInput" placeholder="Название категории" maxlength="40">
   <input id="listIconInput" placeholder="Значок, например 💊" maxlength="4">
+  <label class="costToggle"><input id="listCostEnabled" type="checkbox"> <span><b>Учитывать стоимость</b><small>Запрашивать цену при отметке покупки</small></span></label>
   <div style="display:flex;gap:9px"><button class="primary" onclick="saveListEditor()" style="flex:1">Сохранить</button><button class="secondary" onclick="closeListEditor()" style="flex:1">Отмена</button></div>
 </div></div>
 <div class="modal" id="unitModal"><div class="modalContent">
   <b>Выберите единицу измерения</b>
   <div id="unitChoices"></div><button class="secondary" onclick="closeUnitModal()">Отмена</button>
+</div></div>
+<div class="modal" id="purchaseModal"><div class="modalContent">
+  <b id="purchaseTitle">🧾 Покупка товара</b>
+  <div class="purchaseProduct" id="purchaseProductName"></div>
+  <label class="fieldLabel" for="purchasePriceInput">Цена за единицу</label>
+  <div class="purchasePriceRow"><input id="purchasePriceInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Цена, ₽" oninput="updatePurchasePreview()"><select id="purchasePriceBase" onchange="updatePurchasePreview()"></select></div>
+  <label class="fieldLabel" for="purchaseActualAmount">Фактическое количество</label>
+  <div class="purchaseQtyRow"><input id="purchaseActualAmount" type="number" min="0.001" step="0.001" inputmode="decimal" oninput="updatePurchasePreview()"><span id="purchaseActualUnit"></span></div>
+  <div class="purchaseTotal"><span>К оплате</span><b id="purchasePreview">—</b></div>
+  <small class="purchaseHint">Оставь цену пустой, если не знаешь её. Покупка всё равно сохранится.</small>
+  <div class="purchaseActions"><button class="primary" onclick="savePurchase()">Подтвердить</button><button class="secondary" onclick="cancelPurchase()">Отмена</button></div>
+</div></div>
+<div class="modal" id="expenseReportModal"><div class="modalContent expenseReportContent">
+  <b>🧾 Отчёт о покупках</b>
+  <div id="expenseReportBody"></div>
+  <button class="secondary" onclick="closeExpenseReport()">Закрыть</button>
 </div></div>
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbxS1TAlGtBXdksEppy27IksJfLF8L02M-OV7v6rR8MbgRfFJXxrAj2WDtUEo9nQWevV/exec";
@@ -267,8 +291,8 @@ const $=id=>document.getElementById(id);
 function uid(){return "id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function currentList(){return data.lists.find(x=>x.id===activeListId)||data.lists[0]||null}
-function normalizeItem(x,i){return {id:x.id||uid(),name:String(x.name||"").trim(),amount:Number(x.amount)>0?Number(x.amount):1,unit:x.unit||"шт",shopId:x.shopId||null,order:Number.isFinite(x.order)?x.order:i}}
-function normalizeList(x,i){return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,shops:Array.isArray(x.shops)?x.shops.map((s,j)=>({id:s.id||uid(),name:s.name||"Магазин "+(j+1),order:Number.isFinite(s.order)?s.order:j})):[],todo:(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done:(Array.isArray(x.done)?x.done:[]).map(normalizeItem)}}
+function normalizeItem(x,i){return {id:x.id||uid(),name:String(x.name||"").trim(),amount:Number(x.amount)>0?Number(x.amount):1,unit:x.unit||"шт",shopId:x.shopId||null,order:Number.isFinite(x.order)?x.order:i,purchase:x.purchase&&typeof x.purchase==="object"?{...x.purchase}:null}}
+function normalizeList(x,i){return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((s,j)=>({id:s.id||uid(),name:s.name||"Магазин "+(j+1),order:Number.isFinite(s.order)?s.order:j})):[],todo:(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done:(Array.isArray(x.done)?x.done:[]).map(normalizeItem)}}
 function migrateLocal(raw){
   if(raw&&Array.isArray(raw.lists))return {data:{schemaVersion:2,revision:Number(raw.revision)||0,updatedAt:raw.updatedAt||"",lists:raw.lists.map(normalizeList)},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
   if(raw&&Array.isArray(raw.todo)&&Array.isArray(raw.done)){
@@ -366,7 +390,7 @@ function makeItem(item,list,status){
   const plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>changeAmount(item.id,1);
   amount.append(minus,val,plus);tools.append(amount);
  }else{
-  const amount=document.createElement("span");amount.style.cssText="font-size:12px;color:#777";amount.textContent=item.amount+" "+item.unit;tools.append(amount);
+  const amount=document.createElement("span");amount.style.cssText="font-size:12px;color:#9aabba";const actual=item.purchase?.actualAmount??item.amount;amount.textContent=actual+" "+(item.purchase?.actualUnit||item.unit);tools.append(amount);
  }
  const unit=document.createElement("button");unit.className="unitBtn";unit.textContent=item.unit;unit.onclick=()=>editUnit(item.id,status);tools.append(unit);
  const shop=document.createElement("select");shop.className="shopSelect";shop.title="Изменить магазин";shop.add(new Option("Без магазина",""));
@@ -408,7 +432,7 @@ function setupSortable(ul,list,status){
  });
 }
 let uiInitialAnimationPending=true;
-function render(){ensureDefault();renderTabs();renderShopSelect();const list=currentList();groupItems(list.todo,list,"todoGroups");groupItems(list.done,list,"doneGroups");if(uiInitialAnimationPending){document.body.classList.add("ui-entering");uiInitialAnimationPending=false;setTimeout(()=>document.body.classList.remove("ui-entering"),500)}}
+function render(){ensureDefault();renderTabs();renderShopSelect();const list=currentList();groupItems(list.todo,list,"todoGroups");groupItems(list.done,list,"doneGroups");renderExpenseSummary();if(uiInitialAnimationPending){document.body.classList.add("ui-entering");uiInitialAnimationPending=false;setTimeout(()=>document.body.classList.remove("ui-entering"),500)}}
 function saveData(){localRevision++;pendingSync=true;writeCache();setStatus(navigator.onLine?"⏳ Отправка…":"⏳ Сохранено офлайн");clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncWithServer(),800)}
 function payload(){return {...data,baseRevision:data.revision}}
 async function loadData(){
@@ -465,15 +489,15 @@ function closeListManage(){$("listManageModal").style.display="none"}
 function openListEditor(listId){
  window.editingListId=listId;const list=listId?data.lists.find(x=>x.id===listId):null;
  $("listEditorTitle").textContent=list?"Изменить категорию":"Новая категория";
- $("listNameInput").value=list?list.name:"";$("listIconInput").value=list?list.icon:"📦";
+ $("listNameInput").value=list?list.name:"";$("listIconInput").value=list?list.icon:"📦";$("listCostEnabled").checked=!!list?.costEnabled;
  $("listEditorModal").style.display="flex";setTimeout(()=>$("listNameInput").focus(),100);
 }
 function closeListEditor(){$("listEditorModal").style.display="none";window.editingListId=null}
 function saveListEditor(){
- const name=$("listNameInput").value.trim(),icon=$("listIconInput").value.trim()||"📦";if(!name){alert("Введи название категории.");return}
+ const name=$("listNameInput").value.trim(),icon=$("listIconInput").value.trim()||"📦",costEnabled=$("listCostEnabled").checked;if(!name){alert("Введи название категории.");return}
  const id=window.editingListId,list=id?data.lists.find(x=>x.id===id):null;
  if(data.lists.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){alert("Категория с таким названием уже есть.");return}
- if(list){list.name=name;list.icon=icon}else{const created=normalizeList({name,icon,order:data.lists.length},data.lists.length);data.lists.push(created);activeListId=created.id}
+ if(list){list.name=name;list.icon=icon;list.costEnabled=costEnabled}else{const created=normalizeList({name,icon,order:data.lists.length,costEnabled},data.lists.length);data.lists.push(created);activeListId=created.id}
  saveData();render();closeListEditor();renderListManager();
 }
 function removeList(listId){
@@ -541,6 +565,11 @@ function addItem(){
 }
 function findItem(id,status){const list=currentList();return (status==="done"?list.done:list.todo).find(x=>x.id===id)}
 function toggleDone(id,status){
+ const list=currentList(),from=status==="done"?list.done:list.todo,index=from.findIndex(x=>x.id===id);if(index<0)return;
+ if(status==="todo"&&list.costEnabled){openPurchaseModal(id);return}
+ movePurchaseItem(id,status,null);
+}
+function movePurchaseItem(id,status,purchase){
  const list=currentList(),from=status==="done"?list.done:list.todo,to=status==="done"?list.todo:list.done,index=from.findIndex(x=>x.id===id);if(index<0)return;
  const sourceRoot=$(status==="done"?"doneGroups":"todoGroups");
  const rows=Array.from(sourceRoot.querySelectorAll("li[data-id]"));
@@ -549,14 +578,17 @@ function toggleDone(id,status){
  const anchorId=anchor?.dataset.id||null;
  const anchorTop=anchor?anchor.getBoundingClientRect().top:(sourceRoot.previousElementSibling?.getBoundingClientRect().top??0);
  const anchorTitle=!anchor;
- const item=from.splice(index,1)[0];to.unshift(item);saveData();render();
+ const item=from.splice(index,1)[0];
+ if(status==="todo")item.purchase=purchase||null;else item.purchase=null;
+ to.unshift(item);saveData();render();
  requestAnimationFrame(()=>{
   let restored=null;
   if(anchorId)restored=Array.from(sourceRoot.querySelectorAll("li[data-id]")).find(row=>row.dataset.id===anchorId);
   else if(anchorTitle)restored=sourceRoot.previousElementSibling;
   if(restored){const shift=restored.getBoundingClientRect().top-anchorTop;if(Math.abs(shift)>1)window.scrollBy(0,shift)}
  });
-}function deleteDone(id){const list=currentList();list.done=list.done.filter(x=>x.id!==id);saveData();render()}
+}
+function deleteDone(id){const list=currentList();list.done=list.done.filter(x=>x.id!==id);saveData();render()}
 function changeShop(id,status,shopId){
  const item=findItem(id,status);if(!item)return;
  const sourceRoot=$(status==="done"?"doneGroups":"todoGroups");
@@ -566,7 +598,7 @@ function changeShop(id,status,shopId){
  const anchorId=anchor?.dataset.id||null;
  const anchorTop=anchor?anchor.getBoundingClientRect().top:(sourceRoot.previousElementSibling?.getBoundingClientRect().top??0);
  const anchorTitle=!anchor;
- item.shopId=shopId||null;saveData();render();
+ item.shopId=shopId||null;if(status==="done"&&item.purchase)item.purchase.shopId=item.shopId;saveData();render();
  requestAnimationFrame(()=>{
   let restored=null;
   if(anchorId)restored=Array.from(sourceRoot.querySelectorAll("li[data-id]")).find(row=>row.dataset.id===anchorId);
@@ -583,6 +615,86 @@ function editUnit(id,status){
  $("unitModal").style.display="flex";
 }
 function closeUnitModal(){$("unitModal").style.display="none"}
+
+let purchaseTargetId=null;
+function unitKind(unit){
+ if(unit==="кг"||unit==="г")return "mass";
+ if(unit==="л"||unit==="мл")return "volume";
+ if(unit==="уп"||unit==="пач")return "pack";
+ return "count";
+}
+function unitFactor(unit){if(unit==="кг"||unit==="л")return 1000;return 1}
+function priceBaseOptions(kind){
+ if(kind==="mass")return [{value:1000,label:"за 1 кг"},{value:100,label:"за 100 г"},{value:1,label:"за 1 г"}];
+ if(kind==="volume")return [{value:1000,label:"за 1 л"},{value:100,label:"за 100 мл"},{value:1,label:"за 1 мл"}];
+ if(kind==="pack")return [{value:1,label:"за 1 упаковку / пачку"}];
+ return [{value:1,label:"за 1 шт"},{value:10,label:"за 10 шт"},{value:100,label:"за 100 шт"}];
+}
+function priceHistoryKey(name,shopId){return String(name||"").trim().toLocaleLowerCase()+"|"+(shopId||"")}
+function findPriceHistory(list,item){const key=priceHistoryKey(item.name,item.shopId),kind=unitKind(item.unit);return (list.priceHistory||[]).find(p=>priceHistoryKey(p.name,p.shopId)===key&&p.kind===kind)||null}
+function parseDecimal(value){const n=Number(String(value??"").replace(",","."));return Number.isFinite(n)?n:0}
+function formatMoney(value){return new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value)+" ₽"}
+function getPurchaseTotal(price,base,amount,unit){const canonical=amount*unitFactor(unit);return price>0&&base>0?price*canonical/base:0}
+function openPurchaseModal(id){
+ const list=currentList(),item=list.todo.find(x=>x.id===id);if(!item)return;
+ purchaseTargetId=id;const kind=unitKind(item.unit),history=findPriceHistory(list,item),options=priceBaseOptions(kind);
+ $("purchaseTitle").textContent="🧾 Подтверждение покупки";
+ $("purchaseProductName").textContent=item.name+" · "+shopName(list,item.shopId);
+ $("purchaseActualAmount").value=item.amount||1;$("purchaseActualUnit").textContent=item.unit;
+ $("purchasePriceInput").value=history?history.pricePerBase:"";$("purchasePriceBase").innerHTML="";
+ options.forEach(option=>$("purchasePriceBase").add(new Option(option.label,String(option.value))));
+ if(history&&options.some(option=>option.value===Number(history.priceBase)))$("purchasePriceBase").value=String(history.priceBase);
+ updatePurchasePreview();$("purchaseModal").style.display="flex";
+}
+function updatePurchasePreview(){
+ const list=currentList(),item=list?.todo.find(x=>x.id===purchaseTargetId);if(!item)return;
+ const price=parseDecimal($("purchasePriceInput").value),base=parseDecimal($("purchasePriceBase").value),amount=parseDecimal($("purchaseActualAmount").value);
+ $("purchasePreview").textContent=price>0&&base>0&&amount>0?formatMoney(getPurchaseTotal(price,base,amount,item.unit)):"Без цены";
+}
+function savePurchase(){
+ const list=currentList(),item=list?.todo.find(x=>x.id===purchaseTargetId);if(!item)return;
+ const actualAmount=parseDecimal($("purchaseActualAmount").value);if(actualAmount<=0){alert("Укажи фактическое количество больше нуля.");return}
+ const price=parseDecimal($("purchasePriceInput").value),base=parseDecimal($("purchasePriceBase").value);
+ if($("purchasePriceInput").value.trim()&&price<=0){alert("Цена должна быть больше нуля или оставь поле пустым.");return}
+ const purchase={hasPrice:price>0,actualAmount,actualUnit:item.unit,shopId:item.shopId||null,purchasedAt:new Date().toISOString(),total:price>0?getPurchaseTotal(price,base,actualAmount,item.unit):null};
+ if(price>0){
+  const kind=unitKind(item.unit),options=priceBaseOptions(kind),baseLabel=options.find(option=>option.value===base)?.label||"за единицу";
+  purchase.pricePerBase=price;purchase.priceBase=base;purchase.priceBaseLabel=baseLabel;
+  if(!Array.isArray(list.priceHistory))list.priceHistory=[];
+  const key=priceHistoryKey(item.name,item.shopId),existing=list.priceHistory.findIndex(p=>priceHistoryKey(p.name,p.shopId)===key);
+  const history={name:item.name,shopId:item.shopId||null,kind,pricePerBase:price,priceBase:base,priceBaseLabel:baseLabel,updatedAt:purchase.purchasedAt};
+  if(existing>=0)list.priceHistory[existing]=history;else list.priceHistory.push(history);
+ }
+ $("purchaseModal").style.display="none";purchaseTargetId=null;movePurchaseItem(item.id,"todo",purchase);
+}
+function cancelPurchase(){$("purchaseModal").style.display="none";purchaseTargetId=null;render()}
+function renderExpenseSummary(){
+ const list=currentList(),bar=$("expenseBar"),fab=$("addFab");if(!list||!list.costEnabled){bar.style.display="none";fab.classList.remove("costs-enabled");return}
+ const priced=list.done.filter(item=>item.purchase?.hasPrice&&Number.isFinite(Number(item.purchase.total)));
+ const total=priced.reduce((sum,item)=>sum+Number(item.purchase.total),0);
+ $("expenseTotal").textContent=formatMoney(total);
+ $("expenseCount").textContent=list.done.length+" "+(list.done.length===1?"товар":list.done.length>=2&&list.done.length<=4?"товара":"товаров");
+ bar.style.display="flex";fab.classList.add("costs-enabled");
+}
+function renderExpenseReport(){
+ const list=currentList(),root=$("expenseReportBody");if(!list){root.innerHTML='<div class="expenseEmpty">Нет данных.</div>';return}
+ const total=list.done.reduce((sum,item)=>sum+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0),shopIds=[...list.shops.slice().sort((a,b)=>a.order-b.order).map(shop=>shop.id),null],sections=[];
+ shopIds.forEach(shopId=>{
+  const items=list.done.filter(item=>(item.purchase?.shopId??item.shopId??null)===shopId);if(!items.length)return;
+  const shopTotal=items.reduce((sum,item)=>sum+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0);
+  const rows=items.map(item=>{
+   const purchase=item.purchase,quantity=purchase?.actualAmount??item.amount,unit=purchase?.actualUnit||item.unit;
+   const detail=purchase?.hasPrice?esc(formatMoney(purchase.total)):'<span class="expenseNoPrice">цена не указана</span>';
+   const basis=purchase?.hasPrice?'<small>'+esc(formatMoney(purchase.pricePerBase))+' '+esc(purchase.priceBaseLabel||"")+'</small>':"";
+   return '<div class="expenseRow"><span>'+esc(item.name)+'<br><small>'+esc(quantity+" "+unit)+'</small> '+basis+'</span><b>'+detail+'</b></div>';
+  }).join("");
+  sections.push('<section class="expenseShop"><div class="expenseShopHead"><span>🏪 '+esc(shopName(list,shopId))+'</span><span>'+esc(formatMoney(shopTotal))+'</span></div>'+rows+'</section>');
+ });
+ root.innerHTML=(sections.join("")||'<div class="expenseEmpty">Пока нет купленных товаров.</div>')+'<div class="expenseGrand"><span>Всего потрачено</span><b>'+esc(formatMoney(total))+'</b></div><div class="expenseEmpty">Куплено товаров: '+list.done.length+'. Покупки без указанной цены не входят в сумму.</div>';
+}
+function openExpenseReport(){renderExpenseReport();$("expenseReportModal").style.display="flex"}
+function closeExpenseReport(){$("expenseReportModal").style.display="none"}
+
 function orderedLists(){return data.lists.slice().sort((a,b)=>a.order-b.order)}
 function changeListByDirection(dx){
  const lists=orderedLists();
