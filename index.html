@@ -285,6 +285,7 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
   <div id="expenseReportBody"></div>
   <button class="secondary" onclick="closeExpenseReport()">Закрыть</button>
 </div></div>
+<script src="./js/purchases.js"></script>
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbxS1TAlGtBXdksEppy27IksJfLF8L02M-OV7v6rR8MbgRfFJXxrAj2WDtUEo9nQWevV/exec";
 const CACHE_KEY="shopping_list_cache_v2", OLD_CACHE_KEYS=["shopping_list_cache_v1","shopping_cache"];
@@ -300,7 +301,7 @@ function normalizeList(x,i){
  const todo=(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done=(Array.isArray(x.done)?x.done:[]).map(normalizeItem);
  const doneIds=new Set(done.map(item=>item.id));
  const counterPurchasedIds=Array.isArray(x.counterPurchasedIds)?x.counterPurchasedIds.filter(id=>typeof id==="string"&&doneIds.has(id)):[];
- return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,counterTotal:todo.length+counterPurchasedIds.length,counterPurchasedIds:[...new Set(counterPurchasedIds)],receipts:Array.isArray(x.receipts)?x.receipts.filter(r=>r&&typeof r==="object").map(r=>({...r,items:Array.isArray(r.items)?r.items.map(item=>({...item,purchase:item.purchase&&typeof item.purchase==="object"?{...item.purchase}:null})):[]})):[],priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((shop,j)=>({id:shop.id||uid(),name:shop.name||"Магазин "+(j+1),order:Number.isFinite(shop.order)?shop.order:j})):[],todo,done};
+ return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,counterTotal:Number.isFinite(x.counterTotal)?Math.max(0,x.counterTotal):todo.length+counterPurchasedIds.length,counterPurchasedIds:[...new Set(counterPurchasedIds)],receipts:Array.isArray(x.receipts)?x.receipts.filter(r=>r&&typeof r==="object").map(r=>({...r,items:Array.isArray(r.items)?r.items.map(item=>({...item,purchase:item.purchase&&typeof item.purchase==="object"?{...item.purchase}:null})):[]})):[],priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((shop,j)=>({id:shop.id||uid(),name:shop.name||"Магазин "+(j+1),order:Number.isFinite(shop.order)?shop.order:j})):[],todo,done};
 }
 function migrateLocal(raw){
   if(raw&&Array.isArray(raw.lists))return {data:{schemaVersion:2,revision:Number(raw.revision)||0,updatedAt:raw.updatedAt||"",lists:raw.lists.map(normalizeList)},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
@@ -735,44 +736,7 @@ function savePurchase(){
  if(savedLines.length===1){const one=savedLines[0];Object.assign(purchase,{actualAmount:one.amount,actualUnit:one.unit,hasPrice:one.hasPrice,total:one.total,pricePerBase:one.pricePerBase,priceBase:one.priceBase,priceBaseLabel:one.priceBaseLabel})}
  $("purchaseModal").style.display="none";purchaseTargetId=null;movePurchaseItem(item.id,"todo",purchase);
 }
-function skipPurchase(){
- const list=currentList(),item=list?.todo.find(x=>x.id===purchaseTargetId);if(!list||!item)return;
- // Пропуск — это исключение из плана, а не покупка: удаляем позицию из todo.
- list.todo=list.todo.filter(x=>x.id!==item.id);
- list.counterTotal=list.todo.length+(list.counterPurchasedIds||[]).length;
- $("purchaseModal").style.display="none";purchaseTargetId=null;
- saveData();render();
-}
 function cancelPurchase(){$("purchaseModal").style.display="none";purchaseTargetId=null;render()}
-function currentCycleItems(list){
- const completedIds=new Set(list.counterPurchasedIds||[]),purchased=list.done.filter(item=>completedIds.has(item.id));
- // В знаменателе только позиции текущего плана: ещё не купленные + купленные в этом цикле.
- const total=list.todo.length+purchased.length;
- list.counterTotal=total;
- return {purchased,total};
-}
-function pendingReceiptItems(list){return list.done.filter(item=>item.purchase&&!item.purchase.receiptId&&!item.purchase.skipReceipt)}
-function confirmResetCounter(){
- const list=currentList();if(!list)return;
- const cycle=currentCycleItems(list),shown=cycle.purchased.length+" из "+cycle.total;
- if(!confirm("Сбросить счётчик "+shown+"?\nКупленные в этом цикле товары вернутся в «Нужно купить». Чек сформирован не будет."))return;
- const ids=new Set(list.counterPurchasedIds||[]);
- const resetItems=list.done.filter(item=>ids.has(item.id));
- list.done=list.done.filter(item=>!ids.has(item.id));
- resetItems.forEach(item=>{item.purchase=null;list.todo.unshift(item)});
- list.counterPurchasedIds=[];
- list.counterTotal=list.todo.length;
- saveData();render();
-}
-function renderExpenseSummary(){
- const list=currentList(),bar=$("expenseBar"),fab=$("addFab");if(!list){bar.style.display="none";return}
- const cycle=currentCycleItems(list),count=cycle.purchased.length,total=cycle.total;
- $("todoProgress").textContent=count+" из "+total;$("costToggleCurrent").checked=!!list.costEnabled;$("createReceiptButton").style.display=list.costEnabled?"inline-flex":"none";
- if(!list.costEnabled){bar.style.display="none";fab.classList.remove("costs-enabled");return}
- const priced=pendingReceiptItems(list).filter(item=>item.purchase?.hasPrice&&Number.isFinite(Number(item.purchase.total))),amount=priced.reduce((sum,item)=>sum+Number(item.purchase.total),0);
- $("expenseTotal").textContent=formatMoney(amount);$("expenseCount").textContent=count+" "+(count===1?"товар":count>=2&&count<=4?"товара":"товаров");
- bar.style.display=(count||list.receipts.length)?"flex":"none";fab.classList.add("costs-enabled");
-}
 function renderExpenseReport(receipt){
  const list=currentList(),root=$("expenseReportBody");if(!list){root.innerHTML='<div class="expenseEmpty">Нет данных.</div>';return}
  const pendingItems=pendingReceiptItems(list),selected=receipt||(pendingItems.length?null:(list.receipts[list.receipts.length-1]||null)),items=selected?(selected.items||[]):pendingItems;
