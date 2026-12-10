@@ -17,8 +17,7 @@ function renderExpenseReport(receipt){
   }).join("");
   sections.push('<section class="expenseShop"><div class="expenseShopHead"><span>🏪 '+esc(shopName(list,shopId))+'</span><span>'+esc(formatMoney(shopTotal))+'</span></div>'+rows+'</section>');
  });
- const date=selected?.createdAt?new Date(selected.createdAt).toLocaleString():"",counter=currentCycleItems(list);
- $("expenseCounterValue").textContent=counter.purchased.length+" из "+counter.total;
+ const date=selected?.createdAt?new Date(selected.createdAt).toLocaleString():"";
  root.innerHTML='<div class="expenseEmpty">'+(selected?'Чек № '+esc(selected.number||"—")+' · '+esc(date):"Предварительный просмотр текущей покупки")+'</div>'+(sections.join("")||'<div class="expenseEmpty">В чеке пока нет товаров с учётом пропусков.</div>')+'<div class="expenseGrand"><span>Итого</span><b>'+esc(formatMoney(total))+'</b></div><div class="expenseEmpty">Товаров в чеке: '+items.length+'. Товары без цены не входят в сумму.</div>';
 }
 function receiptCanAggregateUnit(unit){
@@ -114,14 +113,14 @@ function confirmCancelPurchases(){
 }
 function createReceipt(){
  const list=currentList();if(!list||!list.costEnabled)return;
- const cycle=currentCycleItems(list),covered=cycle.purchased.filter(item=>item.purchase&&!item.purchase.receiptId&&!item.purchase.skipReceipt);
+ const covered=pendingReceiptItems(list);
  if(!covered.length){alert("В текущем списке пока нет новых покупок для чека.");return}
  if(!Array.isArray(list.receipts))list.receipts=[];
  const receiptId=uid(),receipt={id:receiptId,number:list.receipts.length+1,createdAt:new Date().toISOString(),items:aggregateReceiptItems(covered)};
  list.receipts.push(receipt);covered.forEach(item=>{item.purchase={...(item.purchase||{}),receiptId}});
- // Чек закрывает цикл: оставшиеся товары формируют знаменатель нового списка.
+ // Закрываем текущий чек; остаток считается напрямую из list.todo.
  list.counterPurchasedIds=[];
- list.counterTotal=list.todo.length;
+ list.counterTotal=list.todo.length; // совместимость со старыми версиями данных
  saveData();render();renderExpenseReport(receipt);$("expenseReportModal").style.display="flex";
 }
 function openExpenseReport(){renderExpenseReport();$("expenseReportModal").style.display="flex"}
