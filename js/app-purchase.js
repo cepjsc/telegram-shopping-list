@@ -98,6 +98,8 @@ function savePurchase(){
  const purchase={hasPrice:priced.length>0,actualAmount:savedLines.reduce((sum,x)=>sum+x.amount,0),actualUnit:savedLines.length===1?savedLines[0].unit:item.unit,shopId:selectedShopId,purchasedAt,total:priced.length?total:null,lines:savedLines};
  item.shopId=selectedShopId;if(savedLines.length===1)item.unit=savedLines[0].unit;
  if(savedLines.length===1){const one=savedLines[0];Object.assign(purchase,{actualAmount:one.amount,actualUnit:one.unit,hasPrice:one.hasPrice,total:one.total,pricePerBase:one.pricePerBase,priceBase:one.priceBase,priceBaseLabel:one.priceBaseLabel})}
+ if(!Array.isArray(list.currentPurchases))list.currentPurchases=[];
+ list.currentPurchases.push({id:uid(),itemId:item.id,name:item.name,amount:purchase.actualAmount??item.amount,unit:purchase.actualUnit||item.unit,shopId:selectedShopId,purchase:{...purchase}});
  $("purchaseModal").style.display="none";purchaseTargetId=null;movePurchaseItem(item.id,"todo",purchase);
 }
 function cancelPurchase(){$("purchaseModal").style.display="none";purchaseTargetId=null;render()}
