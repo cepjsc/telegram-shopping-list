@@ -1,7 +1,7 @@
 {
-  "version": "1.10.12",
+  "version": "1.10.13",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Счётчик показывает количество товаров, оставшихся в разделе «Нужно купить». Сумма и количество покупок считаются отдельно для текущего чека. Исправлено отображение содержимого чека.",
+  "releaseNotes": "Покупки текущего чека хранятся отдельно от карточек товаров. Повторные покупки не удаляют предыдущие; отмена удаляет только выбранную покупку. Сформированные чеки сохраняются независимо.",
   "files": {
     "index.html": {
       "sha256": "289fd75a020b9610f159bfa39af868dd5804d71a7acf30fd175d417a356e2582",
@@ -12,16 +12,16 @@
       "size": 44136
     },
     "js/purchases.js": {
-      "sha256": "ab5167754cf985f982811e07b338d04608c9ca5918ebbf557d66998c2ef17628",
-      "size": 3492
+      "sha256": "466a191e06b856be1ccc6680b0348f211058edf9260bbdfdc2c15c44bede909d",
+      "size": 3435
     },
     "sw.js": {
-      "sha256": "3ffaf06a3fc242e7f73a6e30ac1ae564fa4005b0629036b823da57727f1aab3d",
+      "sha256": "2d9562cd7bbbcf8901296097b4b7e60e4a683e2d36ca6c85ee8fd0cc12f3bc15",
       "size": 2319
     },
     "js/app-core.js": {
-      "sha256": "426df1067a383acbba71683a44415e3b70540300e87bbf0ef1645101ee3d4038",
-      "size": 4447
+      "sha256": "938159fa7f8906f139658f3369eea68a54b1b8e41d2b9820ea55174452f999aa",
+      "size": 5022
     },
     "js/app-render.js": {
       "sha256": "6a41642787510eb1ea813a5f09b92655e46ed1c9af8a37f38260cdee71aa1b0a",
@@ -40,12 +40,12 @@
       "size": 5095
     },
     "js/app-purchase.js": {
-      "sha256": "e6a6dcd9d7d149d8295a83b865987bad5e4d9d38c2cd0bd81f63b405e5d8efd2",
-      "size": 10980
+      "sha256": "ee712105614eddccc68fd41bda7e106fc61abf023d8491be6c0550e7aa90e5d2",
+      "size": 11242
     },
     "js/app-receipts.js": {
-      "sha256": "1afc9247b4ee0c31a18aff204ac0c2dbf1205908f38ac197a447b5f722132798",
-      "size": 9922
+      "sha256": "dcfb5ca765587796b1291e297c53e54386c013d113fb711e4225d9a9140c1c03",
+      "size": 10173
     },
     "js/app-navigation.js": {
       "sha256": "412dcdbfd743520ea8c87cbd1ecbe086451c913b2d92cdf83d91bf208456d1b8",
