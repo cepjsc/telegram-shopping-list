@@ -601,6 +601,8 @@ function movePurchaseItem(id,status,purchase){
  }else{
   item.purchase=null;
   list.counterPurchasedIds=list.counterPurchasedIds.filter(savedId=>savedId!==item.id);
+  // Повторное добавление товара из «Куплено» — новая запланированная покупка.
+  if(Number.isFinite(list.counterTotal))list.counterTotal++;
  }
  to.unshift(item);saveData();render();
  requestAnimationFrame(()=>{
