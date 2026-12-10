@@ -762,32 +762,60 @@ function renderExpenseReport(receipt){
  $("expenseCounterValue").textContent=counter.purchased.length+" из "+counter.total;
  root.innerHTML='<div class="expenseEmpty">'+(selected?'Чек № '+esc(selected.number||"—")+' · '+esc(date):"Предварительный просмотр текущей покупки")+'</div>'+(sections.join("")||'<div class="expenseEmpty">В чеке пока нет товаров с учётом пропусков.</div>')+'<div class="expenseGrand"><span>Итого</span><b>'+esc(formatMoney(total))+'</b></div><div class="expenseEmpty">Товаров в чеке: '+items.length+'. Товары без цены не входят в сумму.</div>';
 }
-function receiptUnitInfo(unit){
- const u=String(unit||"шт").toLowerCase();
- if(u==="кг")return {kind:"mass",factor:1000,base:"г"};
- if(u==="г")return {kind:"mass",factor:1,base:"г"};
- if(u==="л")return {kind:"volume",factor:1000,base:"мл"};
- if(u==="мл")return {kind:"volume",factor:1,base:"мл"};
- return {kind:"unit:"+u,factor:1,base:u};
+function receiptCanAggregateUnit(unit){
+ const u=String(unit||"шт").trim().toLowerCase();
+ return u==="шт"||u==="уп"||u==="пач";
+}
+function receiptLinePriceKey(line){
+ if(!line.hasPrice||!Number.isFinite(Number(line.pricePerBase))||!(Number(line.priceBase)>0))return null;
+ const perUnit=Number(line.pricePerBase)/Number(line.priceBase);
+ return String(Math.round(perUnit*1000000)/1000000);
 }
 function aggregateReceiptItems(items){
- const groups=new Map();
+ const productGroups=new Map(),orderedGroups=[];
+ const normalizedName=value=>String(value||"").trim().toLocaleLowerCase();
  items.forEach(item=>{
-  const purchase=item.purchase||{},unit=purchase.actualUnit||item.unit||"шт",info=receiptUnitInfo(unit);
-  const shopId=purchase.shopId??item.shopId??null,key=[String(item.name||"").trim().toLocaleLowerCase(),shopId||"",info.kind].join("|");
-  let group=groups.get(key);
-  if(!group){group={id:item.id,name:item.name,shopId,kind:info.kind,base:info.base,quantityBase:0,total:0,hasPrice:false,sourceCount:0};groups.set(key,group)}
-  const amount=Number(purchase.actualAmount??item.amount)||0;
-  group.quantityBase+=amount*info.factor;group.sourceCount++;
-  if(purchase.hasPrice&&Number.isFinite(Number(purchase.total))){group.total+=Number(purchase.total);group.hasPrice=true}
+  const purchase=item.purchase||{},shopId=purchase.shopId??item.shopId??null;
+  const sourceLines=Array.isArray(purchase.lines)&&purchase.lines.length?purchase.lines:[{
+   componentName:"",amount:purchase.actualAmount??item.amount,unit:purchase.actualUnit||item.unit||"шт",
+   hasPrice:!!purchase.hasPrice,total:purchase.total,pricePerBase:purchase.pricePerBase,
+   priceBase:purchase.priceBase,priceBaseLabel:purchase.priceBaseLabel
+  }];
+  const canMerge=sourceLines.every(line=>receiptCanAggregateUnit(line.unit));
+  const productKey=[normalizedName(item.name),shopId||""].join("|");
+  let group;
+  if(canMerge){
+   group=productGroups.get(productKey);
+   if(!group){
+    group={id:item.id,name:item.name,shopId,lines:new Map(),sourceCount:0};
+    productGroups.set(productKey,group);orderedGroups.push(group);
+   }
+  }else{
+   group={id:item.id,name:item.name,shopId,lines:new Map(),sourceCount:1};
+   orderedGroups.push(group);
+  }
+  if(canMerge)group.sourceCount++;
+  sourceLines.forEach((sourceLine,lineIndex)=>{
+   const line={...sourceLine,amount:Number(sourceLine.amount)||0,unit:String(sourceLine.unit||item.unit||"шт").trim(),
+    hasPrice:!!sourceLine.hasPrice,total:sourceLine.hasPrice&&Number.isFinite(Number(sourceLine.total))?Number(sourceLine.total):null};
+   const priceKey=receiptLinePriceKey(line),componentKey=normalizedName(line.componentName);
+   const lineKey=priceKey===null?"unpriced|"+item.id+"|"+lineIndex:[componentKey,line.unit.toLocaleLowerCase(),priceKey].join("|");
+   let saved=group.lines.get(lineKey);
+   if(!saved){saved={...line};group.lines.set(lineKey,saved)}
+   else{saved.amount+=line.amount;if(saved.hasPrice&&line.hasPrice)saved.total=(Number(saved.total)||0)+(Number(line.total)||0)}
+  });
  });
- return Array.from(groups.values()).map(group=>{
-  let amount=group.quantityBase,unit=group.base;
-  if(group.kind==="mass"&&amount>=1000){amount/=1000;unit="кг"}
-  if(group.kind==="volume"&&amount>=1000){amount/=1000;unit="л"}
-  amount=Math.round(amount*1000)/1000;
-  const purchase={hasPrice:group.hasPrice,total:group.hasPrice?Math.round(group.total*100)/100:null,actualAmount:amount,actualUnit:unit,shopId:group.shopId,aggregatedCount:group.sourceCount};
-  return {id:group.id,name:group.name,amount,unit,shopId:group.shopId,purchase};
+ return orderedGroups.map(group=>{
+  const lines=Array.from(group.lines.values()).map(line=>({...line,
+   amount:Math.round((Number(line.amount)||0)*1000)/1000,
+   total:line.hasPrice?Math.round((Number(line.total)||0)*100)/100:null
+  }));
+  const priced=lines.filter(line=>line.hasPrice),total=priced.reduce((sum,line)=>sum+(Number(line.total)||0),0),first=lines[0]||{};
+  const purchase={hasPrice:priced.length>0,total:priced.length?Math.round(total*100)/100:null,
+   actualAmount:lines.length===1?first.amount:0,actualUnit:lines.length===1?first.unit:"",
+   shopId:group.shopId,lines,sourceCount:group.sourceCount};
+  if(lines.length===1)Object.assign(purchase,{pricePerBase:first.pricePerBase,priceBase:first.priceBase,priceBaseLabel:first.priceBaseLabel});
+  return {id:group.id,name:group.name,amount:purchase.actualAmount,unit:purchase.actualUnit,shopId:group.shopId,purchase};
  });
 }
 function openCancelPurchaseModal(){
