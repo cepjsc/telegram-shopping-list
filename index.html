@@ -671,7 +671,7 @@ function createPurchaseLine(lineData={},isFirst=false){
  const total=document.createElement("div");total.className="purchaseLineTotal";total.textContent="Без цены";line.append(head,grid,total);$("purchaseLines").appendChild(line);
  line._fields={name,qty,price,base,unit,total};refreshPurchaseLine(line,lineData.priceBase,false);
  const update=()=>updatePurchasePreview();[qty,price,base].forEach(el=>el.addEventListener("input",update));base.addEventListener("change",update);
- let previousKind=unitKind(unit.value);unit.addEventListener("change",()=>{const nextKind=unitKind(unit.value),base=nextKind===previousKind?Number(f.base.value):priceBaseOptions(nextKind)[0].value;previousKind=nextKind;refreshPurchaseLine(line,base,true)});
+ let previousKind=unitKind(unit.value);unit.addEventListener("change",()=>{const nextKind=unitKind(unit.value),selectedBase=nextKind===previousKind?Number(line._fields.base.value):priceBaseOptions(nextKind)[0].value;previousKind=nextKind;refreshPurchaseLine(line,selectedBase,true)});
  name.addEventListener("change",()=>refreshPurchaseLine(line,null,true));
  updatePurchasePreview();
 }
