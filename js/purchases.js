@@ -18,8 +18,7 @@ function skipPurchase(){
 function currentCycleItems(list){
  const completedIds=new Set(list.counterPurchasedIds||[]);
  const purchased=list.done.filter(item=>completedIds.has(item.id));
- const total=Number.isFinite(list.counterTotal)?Math.max(0,list.counterTotal):list.todo.length+purchased.length;
- return {purchased,total};
+ return {purchased,remaining:list.todo.length};
 }
 
 function pendingReceiptItems(list){
@@ -29,8 +28,8 @@ function pendingReceiptItems(list){
 
 function confirmResetCounter(){
  const list=currentList();if(!list)return;
- const cycle=currentCycleItems(list),shown=cycle.purchased.length+" из "+cycle.total;
- if(!confirm("Начать новый список покупок?\nТекущий прогресс "+shown+" будет сброшен. Все товары останутся в «Куплено», а счётчик пересчитается по оставшимся товарам в «Нужно купить». Чек сформирован не будет."))return;
+ const count=pendingReceiptItems(list).length;
+ if(!confirm("Сбросить текущий чек?\nПокупки текущего чека ("+count+") будут удалены из учёта. Все товары останутся в «Куплено», а количество оставшихся товаров будет рассчитано по разделу «Нужно купить». История сформированных чеков не изменится."))return;
  // Новый цикл без чека: купленные товары остаются на месте, прогресс очищается,
  // а знаменатель становится равен количеству товаров, оставшихся к покупке.
  list.counterPurchasedIds=[];
@@ -39,11 +38,18 @@ function confirmResetCounter(){
 }
 
 function renderExpenseSummary(){
- const list=currentList(),bar=$("expenseBar"),fab=$("addFab");if(!list){bar.style.display="none";return}
- const cycle=currentCycleItems(list),count=cycle.purchased.length,total=cycle.total;
- $("todoProgress").textContent=count+" из "+total;$("costToggleCurrent").checked=!!list.costEnabled;$("createReceiptButton").style.display=list.costEnabled?"inline-flex":"none";$("cancelPurchaseButton").style.display=count?"inline-flex":"none";
+ const list=currentList(),bar=$("expenseBar"),fab=$("addFab");
+ if(!list){bar.style.display="none";return}
+ const remaining=list.todo.length,purchases=pendingReceiptItems(list),count=purchases.length;
+ $("todoProgress").textContent=remaining+" осталось";
+ $("todoProgress").title="Сбросить текущий чек";
+ $("costToggleCurrent").checked=!!list.costEnabled;
+ $("createReceiptButton").style.display=list.costEnabled?"inline-flex":"none";
+ $("cancelPurchaseButton").style.display=count?"inline-flex":"none";
  if(!list.costEnabled){bar.style.display="none";fab.classList.remove("costs-enabled");return}
- const priced=pendingReceiptItems(list).filter(item=>item.purchase?.hasPrice&&Number.isFinite(Number(item.purchase.total))),amount=priced.reduce((sum,item)=>sum+Number(item.purchase.total),0);
- $("expenseTotal").textContent=formatMoney(amount);$("expenseCount").textContent=count+" "+(count===1?"товар":count>=2&&count<=4?"товара":"товаров");
- bar.style.display=(count||list.receipts.length)?"flex":"none";fab.classList.add("costs-enabled");
+ const amount=purchases.reduce((sum,item)=>{const p=item.purchase||{};return sum+(p.hasPrice&&Number.isFinite(Number(p.total))?Number(p.total):0)},0);
+ $("expenseTotal").textContent=formatMoney(amount);
+ $("expenseCount").textContent=count+" "+(count===1?"товар":count>=2&&count<=4?"товара":"товаров")+" в чеке";
+ bar.style.display=(count||(list.receipts||[]).length)?"flex":"none";
+ fab.classList.add("costs-enabled");
 }
