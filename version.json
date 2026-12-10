@@ -1,7 +1,7 @@
 {
-  "version": "1.10.14",
+  "version": "1.10.15",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Чек объединяет одинаковые товары по совпадающей цене и единице измерения, включая вес и объём.",
+  "releaseNotes": "Добавлены редактирование чеков с автоматическим сохранением цен, архив чеков и отчёты за выбранный период.",
   "files": {
     "index.html": {
       "sha256": "289fd75a020b9610f159bfa39af868dd5804d71a7acf30fd175d417a356e2582",
@@ -44,8 +44,8 @@
       "size": 11242
     },
     "js/app-receipts.js": {
-      "sha256": "72bdaf749ecec1b6d59ea2c317728360cd1673c76ae65673ba74da3c6e133bfd",
-      "size": 10239
+      "sha256": "4d3fe21bc0c29cf7750fefe50a6707c809e8520b17f0a7077a92344de3977c1d",
+      "size": 24500
     },
     "js/app-navigation.js": {
       "sha256": "412dcdbfd743520ea8c87cbd1ecbe086451c913b2d92cdf83d91bf208456d1b8",
