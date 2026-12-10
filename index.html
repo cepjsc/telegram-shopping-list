@@ -647,8 +647,9 @@ function refreshPurchaseLine(line,preferredBase,loadHistory=false){
  const item=currentList()?.todo.find(x=>x.id===purchaseTargetId);if(!item)return;
  const kind=unitKind(f.unit.value),options=priceBaseOptions(kind),old=preferredBase??Number(f.base.value);
  f.base.innerHTML="";options.forEach(o=>f.base.add(new Option(o.label,String(o.value))));
- if(options.some(o=>o.value===Number(old)))f.base.value=String(old);
+ if(options.some(o=>o.value===Number(old)))f.base.value=String(old);else f.base.value=String(options[0].value);
  if(loadHistory){
+  f.price.value="";
   const h=findPriceHistory(currentList(),item,f.name.value.trim(),$("purchaseShopSelect").value||null,f.unit.value);
   if(h){f.price.value=h.pricePerBase;f.base.value=String(h.priceBase)}
  }
@@ -670,7 +671,7 @@ function createPurchaseLine(lineData={},isFirst=false){
  const total=document.createElement("div");total.className="purchaseLineTotal";total.textContent="Без цены";line.append(head,grid,total);$("purchaseLines").appendChild(line);
  line._fields={name,qty,price,base,unit,total};refreshPurchaseLine(line,lineData.priceBase,false);
  const update=()=>updatePurchasePreview();[qty,price,base].forEach(el=>el.addEventListener("input",update));base.addEventListener("change",update);
- unit.addEventListener("change",()=>refreshPurchaseLine(line,null,true));
+ let previousKind=unitKind(unit.value);unit.addEventListener("change",()=>{const nextKind=unitKind(unit.value),base=nextKind===previousKind?Number(f.base.value):priceBaseOptions(nextKind)[0].value;previousKind=nextKind;refreshPurchaseLine(line,base,true)});
  name.addEventListener("change",()=>refreshPurchaseLine(line,null,true));
  updatePurchasePreview();
 }
