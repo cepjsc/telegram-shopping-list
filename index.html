@@ -783,28 +783,33 @@ function aggregateReceiptItems(items){
    hasPrice:!!purchase.hasPrice,total:purchase.total,pricePerBase:purchase.pricePerBase,
    priceBase:purchase.priceBase,priceBaseLabel:purchase.priceBaseLabel
   }];
-  const canMerge=sourceLines.every(line=>receiptCanAggregateUnit(line.unit));
-  const productKey=[normalizedName(item.name),shopId||""].join("|");
-  let group;
-  if(canMerge){
-   group=productGroups.get(productKey);
-   if(!group){
-    group={id:item.id,name:item.name,shopId,lines:new Map(),sourceCount:0};
-    productGroups.set(productKey,group);orderedGroups.push(group);
-   }
-  }else{
-   group={id:item.id,name:item.name,shopId,lines:new Map(),sourceCount:1};
-   orderedGroups.push(group);
-  }
-  if(canMerge)group.sourceCount++;
   sourceLines.forEach((sourceLine,lineIndex)=>{
    const line={...sourceLine,amount:Number(sourceLine.amount)||0,unit:String(sourceLine.unit||item.unit||"шт").trim(),
     hasPrice:!!sourceLine.hasPrice,total:sourceLine.hasPrice&&Number.isFinite(Number(sourceLine.total))?Number(sourceLine.total):null};
+   const canMerge=receiptCanAggregateUnit(line.unit);
+   const productKey=[normalizedName(item.name),shopId||"",line.unit.toLocaleLowerCase()].join("|");
+   let group;
+   if(canMerge){
+    group=productGroups.get(productKey);
+    if(!group){
+     group={id:item.id,name:item.name,shopId,lines:new Map(),sourceCount:0};
+     productGroups.set(productKey,group);orderedGroups.push(group);
+    }
+    group.sourceCount++;
+   }else{
+    group={id:item.id,name:item.name,shopId,lines:new Map(),sourceCount:1};
+    orderedGroups.push(group);
+   }
    const priceKey=receiptLinePriceKey(line),componentKey=normalizedName(line.componentName);
-   const lineKey=!canMerge||priceKey===null?"separate|"+item.id+"|"+lineIndex:[componentKey,line.unit.toLocaleLowerCase(),priceKey].join("|");
-   let saved=group.lines.get(lineKey);
-   if(!saved){saved={...line};group.lines.set(lineKey,saved)}
-   else{saved.amount+=line.amount;if(saved.hasPrice&&line.hasPrice)saved.total=(Number(saved.total)||0)+(Number(line.total)||0)}
+   const lineKey=!canMerge||priceKey===null
+    ?"separate|"+item.id+"|"+lineIndex
+    :[componentKey,line.unit.toLocaleLowerCase(),priceKey].join("|");
+   const saved=group.lines.get(lineKey);
+   if(!saved)group.lines.set(lineKey,{...line});
+   else{
+    saved.amount+=line.amount;
+    if(saved.hasPrice&&line.hasPrice)saved.total=(Number(saved.total)||0)+(Number(line.total)||0);
+   }
   });
  });
  return orderedGroups.map(group=>{
