@@ -51,6 +51,7 @@ li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items
 .costToggle{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #34485e;border-radius:12px;background:#142131;color:#e5effa;font-size:14px}.costToggle input{width:19px;height:19px;accent-color:#65b8ff}.costToggle span{display:flex;flex-direction:column;gap:3px}.costToggle small{font-size:11px;color:#91a2b6;font-weight:400}
 .fieldLabel{font-size:12px;color:#9fb1c5;font-weight:650;margin-bottom:-7px}.purchaseProduct{padding:10px 12px;border-radius:11px;background:#142335;border:1px solid #34485e;color:#eaf4ff;font-weight:650}.purchaseLines{display:flex;flex-direction:column;gap:10px}.purchaseLine{padding:10px;border:1px solid #34485e;border-radius:12px;background:#101b28;display:flex;flex-direction:column;gap:7px}.purchaseLineHead{display:flex;align-items:center;gap:6px}.purchaseLineHead input{flex:1;min-width:0}.purchaseLineHead button{padding:5px 9px!important;background:#263548;color:#ffb1b8}.purchaseLineGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.purchaseLineGrid label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:#9fb1c5}.purchaseLineGrid input,.purchaseLineGrid select{width:100%;min-width:0;padding:9px!important;font-size:13px!important}.purchaseLineTotal{font-size:12px;color:#a8d9ff;text-align:right;font-weight:700}.addPurchaseLine{width:100%;border:1px dashed #49627d!important;background:#17283a!important}.purchaseTotal{display:flex;align-items:center;justify-content:space-between;padding:13px;border-radius:12px;background:linear-gradient(135deg,#18334a,#17283a);border:1px solid #3c5b78}.purchaseTotal b{font-size:21px;color:#9bd2ff;font-variant-numeric:tabular-nums}.purchaseHint{font-size:11px;line-height:1.4;color:#91a2b6}.purchaseActions{display:flex;gap:8px}.purchaseActions button{flex:1}.expenseReportContent{max-height:86vh}.expenseShop{padding:11px 0;border-bottom:1px solid #2a3c50}.expenseShop:last-child{border-bottom:0}.expenseShopHead{display:flex;justify-content:space-between;gap:8px;color:#dcecff;font-weight:700;margin-bottom:8px}.expenseRow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:#c5d3e2;font-size:12px}.expenseRow span:first-child{min-width:0;overflow-wrap:anywhere}.expenseRow b{white-space:nowrap;color:#eaf4ff}.expenseNoPrice{color:#8798aa;font-style:italic}.expenseEmpty{color:#91a2b6;text-align:center;padding:18px 4px;font-size:13px}
 #expenseBar{display:none;position:fixed;z-index:6;left:12px;right:12px;bottom:10px;width:min(656px,calc(100% - 24px));margin:0 auto;padding:10px 14px;min-height:62px;border:1px solid #385674;border-radius:16px;background:linear-gradient(120deg,#1d354b,#142537 72%);box-shadow:0 9px 28px #0008,inset 0 1px #ffffff12;color:#eaf4ff;align-items:center;justify-content:space-between;text-align:left;gap:12px}
+.expenseCounterTools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px;border:1px solid #dfe5ec;border-radius:11px;background:#f4f6f8;color:#485565;font-size:13px}.expenseCounterTools button{padding:8px 10px!important;font-size:12px!important;white-space:nowrap}
 .expenseBarMain,.expenseBarMeta{display:flex;flex-direction:column;gap:3px}.expenseBarMain small,.expenseBarMeta small{font-size:9px;letter-spacing:.09em;color:#93a9bf}.expenseBarMain b{font-size:19px;font-variant-numeric:tabular-nums;color:#a8d9ff}.expenseBarMeta{text-align:right}.expenseBarMeta b{font-size:12px;color:#eaf4ff}.fab.costs-enabled{bottom:88px}
 @media(max-width:390px){#expenseBar{left:9px;right:9px;width:calc(100% - 18px);padding:9px 11px}.expenseBarMain b{font-size:17px}}
 .shopManageRow:last-child,.listManageRow:last-child{border-bottom:0}
@@ -280,7 +281,7 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
 </div></div>
 <div class="modal" id="expenseReportModal"><div class="modalContent expenseReportContent">
   <b>🧾 Отчёт о покупках</b>
-  <div id="expenseReportBody"></div>
+  <div class="expenseCounterTools"><span>Счётчик: <b id="expenseCounterValue">0 из 0</b></span><button class="secondary" onclick="resetCounter()">↺ Сбросить счётчик</button></div><div id="expenseReportBody"></div>
   <button class="secondary" onclick="closeExpenseReport()">Закрыть</button>
 </div></div>
 <script>
@@ -294,7 +295,11 @@ function uid(){return "id-"+Date.now().toString(36)+"-"+Math.random().toString(3
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function currentList(){return data.lists.find(x=>x.id===activeListId)||data.lists[0]||null}
 function normalizeItem(x,i){return {id:x.id||uid(),name:String(x.name||"").trim(),amount:Number(x.amount)>0?Number(x.amount):1,unit:x.unit||"шт",shopId:x.shopId||null,order:Number.isFinite(x.order)?x.order:i,purchase:x.purchase&&typeof x.purchase==="object"?{...x.purchase}:null}}
-function normalizeList(x,i){return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,receipts:Array.isArray(x.receipts)?x.receipts.filter(r=>r&&typeof r==="object").map(r=>({...r,items:Array.isArray(r.items)?r.items.map(item=>({...item,purchase:item.purchase&&typeof item.purchase==="object"?{...item.purchase}:null})):[]})):[],priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((s,j)=>({id:s.id||uid(),name:s.name||"Магазин "+(j+1),order:Number.isFinite(s.order)?s.order:j})):[],todo:(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done:(Array.isArray(x.done)?x.done:[]).map(normalizeItem)}}
+function normalizeList(x,i){
+ const todo=(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done=(Array.isArray(x.done)?x.done:[]).map(normalizeItem);
+ const counterPurchasedIds=Array.isArray(x.counterPurchasedIds)?x.counterPurchasedIds.filter(id=>typeof id==="string") : done.filter(item=>!item.purchase?.receiptId).map(item=>item.id);
+ return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,counterPurchasedIds:[...new Set(counterPurchasedIds)],receipts:Array.isArray(x.receipts)?x.receipts.filter(r=>r&&typeof r==="object").map(r=>({...r,items:Array.isArray(r.items)?r.items.map(item=>({...item,purchase:item.purchase&&typeof item.purchase==="object"?{...item.purchase}:null})):[]})):[],priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((shop,j)=>({id:shop.id||uid(),name:shop.name||"Магазин "+(j+1),order:Number.isFinite(shop.order)?shop.order:j})):[],todo,done};
+}
 function migrateLocal(raw){
   if(raw&&Array.isArray(raw.lists))return {data:{schemaVersion:2,revision:Number(raw.revision)||0,updatedAt:raw.updatedAt||"",lists:raw.lists.map(normalizeList)},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
   if(raw&&Array.isArray(raw.todo)&&Array.isArray(raw.done)){
@@ -582,7 +587,14 @@ function movePurchaseItem(id,status,purchase){
  const anchorTop=anchor?anchor.getBoundingClientRect().top:(sourceRoot.previousElementSibling?.getBoundingClientRect().top??0);
  const anchorTitle=!anchor;
  const item=from.splice(index,1)[0];
- if(status==="todo")item.purchase=purchase||null;else item.purchase=null;
+ if(!Array.isArray(list.counterPurchasedIds))list.counterPurchasedIds=[];
+ if(status==="todo"){
+  item.purchase=purchase||null;
+  if(!list.counterPurchasedIds.includes(item.id))list.counterPurchasedIds.push(item.id);
+ }else{
+  item.purchase=null;
+  list.counterPurchasedIds=list.counterPurchasedIds.filter(savedId=>savedId!==item.id);
+ }
  to.unshift(item);saveData();render();
  requestAnimationFrame(()=>{
   let restored=null;
@@ -591,7 +603,7 @@ function movePurchaseItem(id,status,purchase){
   if(restored){const shift=restored.getBoundingClientRect().top-anchorTop;if(Math.abs(shift)>1)window.scrollBy(0,shift)}
  });
 }
-function deleteDone(id){const list=currentList();list.done=list.done.filter(x=>x.id!==id);saveData();render()}
+function deleteDone(id){const list=currentList();list.done=list.done.filter(x=>x.id!==id);list.counterPurchasedIds=(list.counterPurchasedIds||[]).filter(savedId=>savedId!==id);saveData();render()}
 function changeShop(id,status,shopId){
  const item=findItem(id,status);if(!item)return;
  const sourceRoot=$(status==="done"?"doneGroups":"todoGroups");
@@ -679,19 +691,27 @@ function savePurchase(){
  $("purchaseModal").style.display="none";purchaseTargetId=null;movePurchaseItem(item.id,"todo",purchase);
 }
 function cancelPurchase(){$("purchaseModal").style.display="none";purchaseTargetId=null;render()}
-function currentCycleItems(list){const purchased=list.done.filter(item=>!item.purchase?.receiptId);return {purchased,total:list.todo.length+purchased.length}}
+function currentCycleItems(list){
+ const completedIds=new Set(list.counterPurchasedIds||[]),purchased=list.done.filter(item=>completedIds.has(item.id));
+ return {purchased,total:list.todo.length+purchased.length};
+}
+function pendingReceiptItems(list){return list.done.filter(item=>item.purchase&&!item.purchase.receiptId&&!item.purchase.skipReceipt)}
+function resetCounter(){
+ const list=currentList();if(!list)return;
+ list.counterPurchasedIds=[];saveData();render();renderExpenseReport();
+}
 function renderExpenseSummary(){
  const list=currentList(),bar=$("expenseBar"),fab=$("addFab");if(!list){bar.style.display="none";return}
  const cycle=currentCycleItems(list),count=cycle.purchased.length,total=cycle.total;
  $("todoProgress").textContent=count+" из "+total;$("costToggleCurrent").checked=!!list.costEnabled;$("createReceiptButton").style.display=list.costEnabled?"inline-flex":"none";
  if(!list.costEnabled){bar.style.display="none";fab.classList.remove("costs-enabled");return}
- const priced=cycle.purchased.filter(item=>!item.purchase?.skipReceipt&&item.purchase?.hasPrice&&Number.isFinite(Number(item.purchase.total))),amount=priced.reduce((sum,item)=>sum+Number(item.purchase.total),0);
+ const priced=pendingReceiptItems(list).filter(item=>item.purchase?.hasPrice&&Number.isFinite(Number(item.purchase.total))),amount=priced.reduce((sum,item)=>sum+Number(item.purchase.total),0);
  $("expenseTotal").textContent=formatMoney(amount);$("expenseCount").textContent=count+" "+(count===1?"товар":count>=2&&count<=4?"товара":"товаров");
  bar.style.display=(count||list.receipts.length)?"flex":"none";fab.classList.add("costs-enabled");
 }
 function renderExpenseReport(receipt){
  const list=currentList(),root=$("expenseReportBody");if(!list){root.innerHTML='<div class="expenseEmpty">Нет данных.</div>';return}
- const pendingItems=currentCycleItems(list).purchased.filter(item=>!item.purchase?.skipReceipt),selected=receipt||(pendingItems.length?null:(list.receipts[list.receipts.length-1]||null)),items=selected?(selected.items||[]):pendingItems;
+ const pendingItems=pendingReceiptItems(list),selected=receipt||(pendingItems.length?null:(list.receipts[list.receipts.length-1]||null)),items=selected?(selected.items||[]):pendingItems;
  const total=items.reduce((sum,item)=>sum+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0),shopIds=[...new Set([...list.shops.slice().sort((a,b)=>a.order-b.order).map(shop=>shop.id),...items.map(item=>item.purchase?.shopId??item.shopId??null)])],sections=[];
  shopIds.forEach(shopId=>{
   const group=items.filter(item=>(item.purchase?.shopId??item.shopId??null)===shopId);if(!group.length)return;
@@ -707,12 +727,13 @@ function renderExpenseReport(receipt){
   }).join("");
   sections.push('<section class="expenseShop"><div class="expenseShopHead"><span>🏪 '+esc(shopName(list,shopId))+'</span><span>'+esc(formatMoney(shopTotal))+'</span></div>'+rows+'</section>');
  });
- const date=selected?.createdAt?new Date(selected.createdAt).toLocaleString():"";
+ const date=selected?.createdAt?new Date(selected.createdAt).toLocaleString():"",counter=currentCycleItems(list);
+ $("expenseCounterValue").textContent=counter.purchased.length+" из "+counter.total;
  root.innerHTML='<div class="expenseEmpty">'+(selected?'Чек № '+esc(selected.number||"—")+' · '+esc(date):"Предварительный просмотр текущей покупки")+'</div>'+(sections.join("")||'<div class="expenseEmpty">В чеке пока нет товаров с учётом пропусков.</div>')+'<div class="expenseGrand"><span>Итого</span><b>'+esc(formatMoney(total))+'</b></div><div class="expenseEmpty">Товаров в чеке: '+items.length+'. Товары без цены не входят в сумму.</div>';
 }
 function createReceipt(){
- const list=currentList();if(!list||!list.costEnabled)return;const covered=currentCycleItems(list).purchased;
- if(!covered.length){alert("Пока нет купленных товаров для нового чека.");return}
+ const list=currentList();if(!list||!list.costEnabled)return;const covered=pendingReceiptItems(list);
+ if(!covered.length){alert("Нет новых покупок для формирования чека.");return}
  const included=covered.filter(item=>!item.purchase?.skipReceipt);if(!Array.isArray(list.receipts))list.receipts=[];
  const receiptId=uid(),receipt={id:receiptId,number:list.receipts.length+1,createdAt:new Date().toISOString(),items:included.map(item=>({id:item.id,name:item.name,amount:item.amount,unit:item.unit,shopId:item.purchase?.shopId??item.shopId??null,purchase:item.purchase?{...item.purchase}:null}))};
  list.receipts.push(receipt);covered.forEach(item=>{item.purchase={...(item.purchase||{}),receiptId}});
