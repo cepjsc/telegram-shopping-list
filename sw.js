@@ -1,4 +1,4 @@
-const CACHE_NAME = "shopping-list-shell-v2";
+const CACHE_NAME = "shopping-list-shell-v3";
 const APP_FILES = ["./", "./index.html", "./Sortable.min.js", "./js/purchases.js"];
 
 self.addEventListener("install", event => {
