@@ -22,8 +22,8 @@ function currentCycleItems(list){
 }
 
 function pendingReceiptItems(list){
- const currentIds=new Set(list.counterPurchasedIds||[]);
- return list.done.filter(item=>currentIds.has(item.id)&&item.purchase&&!item.purchase.receiptId&&!item.purchase.skipReceipt);
+ if(!Array.isArray(list.currentPurchases))list.currentPurchases=[];
+ return list.currentPurchases;
 }
 
 function confirmResetCounter(){
@@ -32,6 +32,7 @@ function confirmResetCounter(){
  if(!confirm("Сбросить текущий чек?\nПокупки текущего чека ("+count+") будут удалены из учёта. Все товары останутся в «Куплено», а количество оставшихся товаров будет рассчитано по разделу «Нужно купить». История сформированных чеков не изменится."))return;
  // Новый цикл без чека: купленные товары остаются на месте, прогресс очищается,
  // а знаменатель становится равен количеству товаров, оставшихся к покупке.
+ list.currentPurchases=[];
  list.counterPurchasedIds=[];
  list.counterTotal=list.todo.length;
  saveData();render();
