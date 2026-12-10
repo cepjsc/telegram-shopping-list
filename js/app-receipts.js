@@ -84,14 +84,13 @@ function aggregateReceiptItems(items){
 }
 function openCancelPurchaseModal(){
  const list=currentList();if(!list)return;
- const ids=new Set(list.counterPurchasedIds||[]);
- const items=list.done.filter(item=>ids.has(item.id)).sort((a,b)=>String(b.purchase?.purchasedAt||"").localeCompare(String(a.purchase?.purchasedAt||"")));
+ const items=pendingReceiptItems(list).slice().sort((a,b)=>String(b.purchase?.purchasedAt||"").localeCompare(String(a.purchase?.purchasedAt||"")));
  const root=$("cancelPurchaseList");
- if(!items.length){root.innerHTML='<div class="expenseEmpty">В текущем цикле ещё нет покупок, которые можно отменить.</div>'}
- else root.innerHTML=items.map(item=>{
-  const p=item.purchase||{},amount=p.actualAmount??item.amount,unit=p.actualUnit||item.unit,shop=shopName(list,p.shopId??item.shopId??null),price=p.hasPrice&&Number.isFinite(Number(p.total))?formatMoney(p.total):"цена не указана";
+ if(!items.length){root.innerHTML='<div class="expenseEmpty">В текущем чеке ещё нет покупок, которые можно отменить.</div>'}
+ else root.innerHTML=items.map(entry=>{
+  const p=entry.purchase||{},amount=entry.amount??p.actualAmount??1,unit=entry.unit||p.actualUnit||"шт",shop=shopName(list,p.shopId??entry.shopId??null),price=p.hasPrice&&Number.isFinite(Number(p.total))?formatMoney(p.total):"цена не указана";
   const time=p.purchasedAt?new Date(p.purchasedAt).toLocaleString():"";
-  return '<label class="cancelPurchaseRow"><input type="checkbox" value="'+esc(item.id)+'"><span class="cancelPurchaseInfo"><b>'+esc(item.name)+'</b><small>'+esc(amount+" "+unit)+' · '+esc(shop)+' · '+esc(price)+'</small>'+(time?'<small>'+esc(time)+'</small>':"")+'</span></label>';
+  return '<label class="cancelPurchaseRow"><input type="checkbox" value="'+esc(entry.id)+'"><span class="cancelPurchaseInfo"><b>'+esc(entry.name)+'</b><small>'+esc(amount+" "+unit)+' · '+esc(shop)+' · '+esc(price)+'</small>'+(time?'<small>'+esc(time)+'</small>':"")+'</span></label>';
  }).join("");
  $("cancelPurchaseModal").style.display="flex";
 }
@@ -100,15 +99,21 @@ function confirmCancelPurchases(){
  const list=currentList();if(!list)return;
  const selected=new Set(Array.from($("cancelPurchaseList").querySelectorAll('input[type="checkbox"]:checked')).map(input=>input.value));
  if(!selected.size){alert("Выбери хотя бы одну покупку.");return}
- const completed=new Set(list.counterPurchasedIds||[]),restored=[];
- list.done=list.done.filter(item=>{
-  if(!selected.has(item.id)||!completed.has(item.id))return true;
-  item.purchase=null;restored.push(item);return false;
+ const removed=(list.currentPurchases||[]).filter(entry=>selected.has(entry.id));
+ if(!removed.length){closeCancelPurchaseModal();return}
+ list.currentPurchases=(list.currentPurchases||[]).filter(entry=>!selected.has(entry.id));
+ const affectedIds=new Set(removed.map(entry=>entry.itemId).filter(Boolean));
+ affectedIds.forEach(itemId=>{
+  if(list.currentPurchases.some(entry=>entry.itemId===itemId))return;
+  const index=list.done.findIndex(item=>item.id===itemId);
+  if(index>=0){
+   const item=list.done.splice(index,1)[0];
+   item.purchase=null;
+   list.todo.unshift(item);
+  }
+  list.counterPurchasedIds=(list.counterPurchasedIds||[]).filter(id=>id!==itemId);
  });
- if(!restored.length){closeCancelPurchaseModal();return}
- list.todo.unshift(...restored);
- list.counterPurchasedIds=(list.counterPurchasedIds||[]).filter(id=>!selected.has(id));
- // Знаменатель не меняется: отменённая покупка снова становится ожидающей.
+ // Отменяется только выбранная запись покупки; остальные покупки этого товара остаются в чеке.
  saveData();closeCancelPurchaseModal();render();
 }
 function createReceipt(){
@@ -116,9 +121,10 @@ function createReceipt(){
  const covered=pendingReceiptItems(list);
  if(!covered.length){alert("В текущем списке пока нет новых покупок для чека.");return}
  if(!Array.isArray(list.receipts))list.receipts=[];
- const receiptId=uid(),receipt={id:receiptId,number:list.receipts.length+1,createdAt:new Date().toISOString(),items:aggregateReceiptItems(covered)};
- list.receipts.push(receipt);covered.forEach(item=>{item.purchase={...(item.purchase||{}),receiptId}});
- // Закрываем текущий чек; остаток считается напрямую из list.todo.
+ const receipt={id:uid(),number:list.receipts.length+1,createdAt:new Date().toISOString(),items:aggregateReceiptItems(covered)};
+ list.receipts.push(receipt);
+ // Чек хранит собственный снимок покупок. Карточки товаров больше не управляют его содержимым.
+ list.currentPurchases=[];
  list.counterPurchasedIds=[];
  list.counterTotal=list.todo.length; // совместимость со старыми версиями данных
  saveData();render();renderExpenseReport(receipt);$("expenseReportModal").style.display="flex";
