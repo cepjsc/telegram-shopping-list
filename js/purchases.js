@@ -29,9 +29,11 @@ function pendingReceiptItems(list){
 function confirmResetCounter(){
  const list=currentList();if(!list)return;
  const cycle=currentCycleItems(list),shown=cycle.purchased.length+" из "+cycle.total;
- if(!confirm("Сбросить счётчик "+shown+"?\nОтметки прогресса будут сброшены. Товары останутся в «Куплено». Чек сформирован не будет."))return;
- // Не перемещаем купленные товары: очищаем только отметки текущего цикла.
+ if(!confirm("Начать новый список покупок?\nТекущий прогресс "+shown+" будет сброшен. Все товары останутся в «Куплено», а счётчик пересчитается по оставшимся товарам в «Нужно купить». Чек сформирован не будет."))return;
+ // Новый цикл без чека: купленные товары остаются на месте, прогресс очищается,
+ // а знаменатель становится равен количеству товаров, оставшихся к покупке.
  list.counterPurchasedIds=[];
+ list.counterTotal=list.todo.length;
  saveData();render();
 }
 
