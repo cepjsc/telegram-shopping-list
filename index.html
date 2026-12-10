@@ -749,7 +749,7 @@ function renderExpenseReport(receipt){
   const shopTotal=group.reduce((sum,item)=>sum+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0);
   const rows=group.map(item=>{
    const purchase=item.purchase||{},lines=Array.isArray(purchase.lines)?purchase.lines:null,number=items.indexOf(item)+1;
-   if(lines&&(lines.length>1||lines.some(line=>line.componentName&&!/^Цена\\s*\\d+$/i.test(String(line.componentName).trim())))){
+   if(lines&&(lines.length>1||lines.some(line=>line.componentName&&!/^Цена\s*\d+$/i.test(String(line.componentName).trim())))){
     const detail=lines.map(line=>{const title=line.componentName?esc(line.componentName):esc(item.name),amount=esc(line.amount+" "+(line.unit||item.unit)),cost=line.hasPrice?esc(formatMoney(line.total)):'<span class="expenseNoPrice">цена не указана</span>',basis=line.hasPrice?'<small>'+esc(formatMoney(line.pricePerBase))+' '+esc(line.priceBaseLabel||"")+'</small>':"";return '<div class="expenseRow expenseDetail"><span>'+title+'<br><small>'+amount+'</small> '+basis+'</span><b>'+cost+'</b></div>'}).join("");
     return '<div class="expenseRow"><span><b>'+number+'. '+esc(item.name)+'</b></span><b>'+esc(formatMoney(purchase.total||0))+'</b></div>'+detail;
    }
@@ -810,7 +810,7 @@ function aggregateReceiptItems(items){
    amount:Math.round((Number(line.amount)||0)*1000)/1000,
    total:line.hasPrice?Math.round((Number(line.total)||0)*100)/100:null
   }));
-  if(lines.length>1)lines.forEach((line,index)=>{if(/^Цена\\s*\\d+$/i.test(String(line.componentName||"").trim()))line.componentName=group.name+" "+(index+1)});
+  if(lines.length>1)lines.forEach((line,index)=>{if(/^Цена\s*\d+$/i.test(String(line.componentName||"").trim()))line.componentName=group.name+" "+(index+1)});
   const priced=lines.filter(line=>line.hasPrice),total=priced.reduce((sum,line)=>sum+(Number(line.total)||0),0),first=lines[0]||{};
   const purchase={hasPrice:priced.length>0,total:priced.length?Math.round(total*100)/100:null,
    actualAmount:lines.length===1?first.amount:0,actualUnit:lines.length===1?first.unit:"",
