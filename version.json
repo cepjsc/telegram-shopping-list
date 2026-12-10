@@ -1,22 +1,22 @@
 {
-  "version": "1.10.11",
+  "version": "1.10.12",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Внутренний рефакторинг: JavaScript разделён на логические модули без изменения формата данных и поведения приложения. Обновлён офлайн-кеш и загрузка файлов Android-приложением.",
+  "releaseNotes": "Счётчик показывает количество товаров, оставшихся в разделе «Нужно купить». Сумма и количество покупок считаются отдельно для текущего чека. Исправлено отображение содержимого чека.",
   "files": {
     "index.html": {
-      "sha256": "12dc3f41a1943bced197a0eccf9a35c01b0e4c19192376812d5a012f9b1c6d11",
-      "size": 32875
+      "sha256": "289fd75a020b9610f159bfa39af868dd5804d71a7acf30fd175d417a356e2582",
+      "size": 32814
     },
     "Sortable.min.js": {
       "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
       "size": 44136
     },
     "js/purchases.js": {
-      "sha256": "2ef63a21e683316f43117bb11744d9d34ad66371077478f10cd689ccd1197be5",
-      "size": 3479
+      "sha256": "ab5167754cf985f982811e07b338d04608c9ca5918ebbf557d66998c2ef17628",
+      "size": 3492
     },
     "sw.js": {
-      "sha256": "9963a8ba08f064b3f8f949d927100f93e324c85fa852c5a7a5db91f66b108712",
+      "sha256": "3ffaf06a3fc242e7f73a6e30ac1ae564fa4005b0629036b823da57727f1aab3d",
       "size": 2319
     },
     "js/app-core.js": {
@@ -44,8 +44,8 @@
       "size": 10980
     },
     "js/app-receipts.js": {
-      "sha256": "353fc85ed57ed02001653953becce3e349be5bd7eed3d2fb361a47cc8b7b846a",
-      "size": 10093
+      "sha256": "1afc9247b4ee0c31a18aff204ac0c2dbf1205908f38ac197a447b5f722132798",
+      "size": 9922
     },
     "js/app-navigation.js": {
       "sha256": "412dcdbfd743520ea8c87cbd1ecbe086451c913b2d92cdf83d91bf208456d1b8",
