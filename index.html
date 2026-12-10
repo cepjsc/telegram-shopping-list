@@ -236,12 +236,12 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
   <div id="searchBox"><input id="searchInput" placeholder="Поиск товаров..." oninput="onSearchInput()"><button id="clearSearch" type="button" aria-label="Очистить поиск" title="Очистить поиск" onclick="clearSearch()">×</button></div>
 </div>
 <div id="contentSwipe">
-<div class="todoHeader"><div class="sectionTitle">🧺 Нужно купить</div><div class="todoHeaderTools"><label class="costHeaderToggle"><input id="costToggleCurrent" type="checkbox" onchange="toggleCostEnabled(this.checked)"><span>₽</span></label><button id="todoProgress" class="todoProgress" type="button" onclick="confirmResetCounter()" title="Сбросить счётчик">0 из 0</button><button id="cancelPurchaseButton" class="cancelPurchaseButton" type="button" onclick="openCancelPurchaseModal()" title="Отменить покупку" aria-label="Отменить покупку" style="display:none">↶</button><button id="createReceiptButton" class="createReceiptButton" type="button" onclick="createReceipt()" title="Сформировать чек и сбросить счётчик" aria-label="Сформировать чек и сбросить счётчик">✔</button></div></div><div id="todoGroups"></div>
+<div class="todoHeader"><div class="sectionTitle">🧺 Нужно купить</div><div class="todoHeaderTools"><label class="costHeaderToggle"><input id="costToggleCurrent" type="checkbox" onchange="toggleCostEnabled(this.checked)"><span>₽</span></label><button id="todoProgress" class="todoProgress" type="button" onclick="confirmResetCounter()" title="Сбросить текущий чек">0 осталось</button><button id="cancelPurchaseButton" class="cancelPurchaseButton" type="button" onclick="openCancelPurchaseModal()" title="Отменить покупку" aria-label="Отменить покупку" style="display:none">↶</button><button id="createReceiptButton" class="createReceiptButton" type="button" onclick="createReceipt()" title="Сформировать чек" aria-label="Сформировать чек">✔</button></div></div><div id="todoGroups"></div>
 <div class="sectionTitle">✅ Куплено</div><div id="doneGroups" class="doneList"></div>
 </div>
 </div>
 <button class="fab" id="addFab" onclick="openModal()">＋</button>
-<button id="expenseBar" onclick="openExpenseReport()" aria-label="Открыть отчёт о расходах"><span class="expenseBarMain"><small>ПОТРАЧЕНО</small><b id="expenseTotal">0 ₽</b></span><span class="expenseBarMeta"><b id="expenseCount">0 товаров</b><small>Посмотреть чек ›</small></span></button>
+<button id="expenseBar" onclick="openExpenseReport()" aria-label="Открыть отчёт о расходах"><span class="expenseBarMain"><small>СУММА</small><b id="expenseTotal">0 ₽</b></span><span class="expenseBarMeta"><b id="expenseCount">0 товаров</b><small>Посмотреть чек ›</small></span></button>
 
 <div class="modal" id="modal"><div class="modalContent">
   <b style="text-align:center">➕ Новый товар</b>
