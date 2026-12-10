@@ -23,7 +23,8 @@ function currentCycleItems(list){
 }
 
 function pendingReceiptItems(list){
- return list.done.filter(item=>item.purchase&&!item.purchase.receiptId&&!item.purchase.skipReceipt);
+ const currentIds=new Set(list.counterPurchasedIds||[]);
+ return list.done.filter(item=>currentIds.has(item.id)&&item.purchase&&!item.purchase.receiptId&&!item.purchase.skipReceipt);
 }
 
 function confirmResetCounter(){
@@ -40,7 +41,7 @@ function confirmResetCounter(){
 function renderExpenseSummary(){
  const list=currentList(),bar=$("expenseBar"),fab=$("addFab");if(!list){bar.style.display="none";return}
  const cycle=currentCycleItems(list),count=cycle.purchased.length,total=cycle.total;
- $("todoProgress").textContent=count+" из "+total;$("costToggleCurrent").checked=!!list.costEnabled;$("createReceiptButton").style.display=list.costEnabled?"inline-flex":"none";
+ $("todoProgress").textContent=count+" из "+total;$("costToggleCurrent").checked=!!list.costEnabled;$("createReceiptButton").style.display=list.costEnabled?"inline-flex":"none";$("cancelPurchaseButton").style.display=count?"inline-flex":"none";
  if(!list.costEnabled){bar.style.display="none";fab.classList.remove("costs-enabled");return}
  const priced=pendingReceiptItems(list).filter(item=>item.purchase?.hasPrice&&Number.isFinite(Number(item.purchase.total))),amount=priced.reduce((sum,item)=>sum+Number(item.purchase.total),0);
  $("expenseTotal").textContent=formatMoney(amount);$("expenseCount").textContent=count+" "+(count===1?"товар":count>=2&&count<=4?"товара":"товаров");
