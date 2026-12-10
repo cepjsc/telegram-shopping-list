@@ -298,8 +298,9 @@ function currentList(){return data.lists.find(x=>x.id===activeListId)||data.list
 function normalizeItem(x,i){return {id:x.id||uid(),name:String(x.name||"").trim(),amount:Number(x.amount)>0?Number(x.amount):1,unit:x.unit||"шт",shopId:x.shopId||null,order:Number.isFinite(x.order)?x.order:i,purchase:x.purchase&&typeof x.purchase==="object"?{...x.purchase}:null}}
 function normalizeList(x,i){
  const todo=(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done=(Array.isArray(x.done)?x.done:[]).map(normalizeItem);
- const counterPurchasedIds=Array.isArray(x.counterPurchasedIds)?x.counterPurchasedIds.filter(id=>typeof id==="string") : done.filter(item=>!item.purchase?.receiptId).map(item=>item.id);
- return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,counterTotal:Number.isFinite(x.counterTotal)?x.counterTotal:todo.length+done.filter(item=>!item.purchase?.receiptId).length,counterPurchasedIds:[...new Set(counterPurchasedIds)],receipts:Array.isArray(x.receipts)?x.receipts.filter(r=>r&&typeof r==="object").map(r=>({...r,items:Array.isArray(r.items)?r.items.map(item=>({...item,purchase:item.purchase&&typeof item.purchase==="object"?{...item.purchase}:null})):[]})):[],priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((shop,j)=>({id:shop.id||uid(),name:shop.name||"Магазин "+(j+1),order:Number.isFinite(shop.order)?shop.order:j})):[],todo,done};
+ const doneIds=new Set(done.map(item=>item.id));
+ const counterPurchasedIds=Array.isArray(x.counterPurchasedIds)?x.counterPurchasedIds.filter(id=>typeof id==="string"&&doneIds.has(id)):[];
+ return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,counterTotal:todo.length+counterPurchasedIds.length,counterPurchasedIds:[...new Set(counterPurchasedIds)],receipts:Array.isArray(x.receipts)?x.receipts.filter(r=>r&&typeof r==="object").map(r=>({...r,items:Array.isArray(r.items)?r.items.map(item=>({...item,purchase:item.purchase&&typeof item.purchase==="object"?{...item.purchase}:null})):[]})):[],priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((shop,j)=>({id:shop.id||uid(),name:shop.name||"Магазин "+(j+1),order:Number.isFinite(shop.order)?shop.order:j})):[],todo,done};
 }
 function migrateLocal(raw){
   if(raw&&Array.isArray(raw.lists))return {data:{schemaVersion:2,revision:Number(raw.revision)||0,updatedAt:raw.updatedAt||"",lists:raw.lists.map(normalizeList)},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
@@ -605,7 +606,7 @@ function movePurchaseItem(id,status,purchase){
   if(restored){const shift=restored.getBoundingClientRect().top-anchorTop;if(Math.abs(shift)>1)window.scrollBy(0,shift)}
  });
 }
-function deleteDone(id){const list=currentList();list.done=list.done.filter(x=>x.id!==id);list.counterPurchasedIds=(list.counterPurchasedIds||[]).filter(savedId=>savedId!==id);saveData();render()}
+function deleteDone(id){const list=currentList();list.done=list.done.filter(x=>x.id!==id);list.counterPurchasedIds=(list.counterPurchasedIds||[]).filter(savedId=>savedId!==id);list.counterTotal=list.todo.length+list.counterPurchasedIds.length;saveData();render()}
 function changeShop(id,status,shopId){
  const item=findItem(id,status);if(!item)return;
  const sourceRoot=$(status==="done"?"doneGroups":"todoGroups");
@@ -736,23 +737,31 @@ function savePurchase(){
 }
 function skipPurchase(){
  const list=currentList(),item=list?.todo.find(x=>x.id===purchaseTargetId);if(!list||!item)return;
- const purchase={hasPrice:false,total:null,skipReceipt:true,shopId:item.shopId||null,purchasedAt:new Date().toISOString(),actualAmount:item.amount,actualUnit:item.unit};
+ // Пропуск — это исключение из плана, а не покупка: удаляем позицию из todo.
+ list.todo=list.todo.filter(x=>x.id!==item.id);
+ list.counterTotal=list.todo.length+(list.counterPurchasedIds||[]).length;
  $("purchaseModal").style.display="none";purchaseTargetId=null;
- movePurchaseItem(item.id,"todo",purchase);
+ saveData();render();
 }
 function cancelPurchase(){$("purchaseModal").style.display="none";purchaseTargetId=null;render()}
 function currentCycleItems(list){
  const completedIds=new Set(list.counterPurchasedIds||[]),purchased=list.done.filter(item=>completedIds.has(item.id));
- const total=Number.isFinite(list.counterTotal)?list.counterTotal:list.todo.length+purchased.length;
+ // В знаменателе только позиции текущего плана: ещё не купленные + купленные в этом цикле.
+ const total=list.todo.length+purchased.length;
+ list.counterTotal=total;
  return {purchased,total};
 }
 function pendingReceiptItems(list){return list.done.filter(item=>item.purchase&&!item.purchase.receiptId&&!item.purchase.skipReceipt)}
 function confirmResetCounter(){
  const list=currentList();if(!list)return;
  const cycle=currentCycleItems(list),shown=cycle.purchased.length+" из "+cycle.total;
- if(!confirm("Сбросить счётчик "+shown+"?\nТекущие отметки будут сброшены. Чек сформирован не будет."))return;
- list.counterTotal=cycle.total;
+ if(!confirm("Сбросить счётчик "+shown+"?\nКупленные в этом цикле товары вернутся в «Нужно купить». Чек сформирован не будет."))return;
+ const ids=new Set(list.counterPurchasedIds||[]);
+ const resetItems=list.done.filter(item=>ids.has(item.id));
+ list.done=list.done.filter(item=>!ids.has(item.id));
+ resetItems.forEach(item=>{item.purchase=null;list.todo.unshift(item)});
  list.counterPurchasedIds=[];
+ list.counterTotal=list.todo.length;
  saveData();render();
 }
 function renderExpenseSummary(){
@@ -913,22 +922,3 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 }
 </script>
 </body></html>
-
-/* Drag mode 1.9.2 — no visual effects while sorting */
-body.sorting-items .shopGroup,
-body.sorting-items .shopGroup li,
-body.sorting-items .shopGroup li *,
-body.sorting-items .sortable-ghost,
-body.sorting-items .sortable-chosen{
- transition:none!important;
- animation:none!important;
- transform:none!important;
- filter:none!important;
- box-shadow:none!important;
-}
-body.sorting-items .sortable-ghost{
- opacity:.28!important;
- background:#29435c!important;
- border:1px dashed #7799b8!important;
-}
-body.sorting-items .sortable-chosen{opacity:1!important;}
