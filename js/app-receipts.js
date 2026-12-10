@@ -21,8 +21,8 @@ function renderExpenseReport(receipt){
  root.innerHTML='<div class="expenseEmpty">'+(selected?'Чек № '+esc(selected.number||"—")+' · '+esc(date):"Предварительный просмотр текущей покупки")+'</div>'+(sections.join("")||'<div class="expenseEmpty">В чеке пока нет товаров с учётом пропусков.</div>')+'<div class="expenseGrand"><span>Итого</span><b>'+esc(formatMoney(total))+'</b></div><div class="expenseEmpty">Товаров в чеке: '+items.length+'. Товары без цены не входят в сумму.</div>';
 }
 function receiptCanAggregateUnit(unit){
- const u=String(unit||"шт").trim().toLowerCase();
- return u==="шт"||u==="уп"||u==="пач";
+ // Объединяем любые одинаковые единицы измерения, если совпадает цена за единицу.
+ return true;
 }
 function receiptLinePriceKey(line){
  if(!line.hasPrice||!Number.isFinite(Number(line.pricePerBase))||!(Number(line.priceBase)>0))return null;
