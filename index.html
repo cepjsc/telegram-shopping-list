@@ -19,7 +19,12 @@ h1{text-align:center;font-size:25px;margin:12px 0 18px}.version{font-size:12px;c
 @keyframes rotate{to{transform:rotate(360deg)}}.syncing{animation:rotate 1s linear infinite}
 .actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
 .actions button{border:0;background:white;border-radius:10px;padding:9px 12px;font-size:13px;color:#444}
-.sectionTitle{font-weight:bold;margin:22px 2px 9px;font-size:16px}#pageSwipe{transform:translateX(0);transition:transform .22s cubic-bezier(.22,.75,.25,1);will-change:transform;touch-action:pan-y;min-height:70vh}#pageSwipe.swiping{transition:none}
+.sectionTitle{font-weight:bold;margin:22px 2px 9px;font-size:16px}
+.todoHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 2px 9px;min-width:0}.todoHeader .sectionTitle{margin:0;white-space:nowrap}.todoHeaderTools{display:flex;align-items:center;gap:7px;min-width:0}
+.costHeaderToggle{display:flex;align-items:center;gap:4px;color:#aebdcb;font-size:12px;white-space:nowrap}.costHeaderToggle input{width:16px;height:16px;accent-color:#58a6e7;margin:0}.costHeaderToggle span{font-weight:700}
+.todoProgress{font-size:12px;font-weight:700;color:#d4e4f2;background:#26384b;border:1px solid #3a526a;border-radius:9px;padding:7px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.createReceiptButton{width:34px;height:34px;display:none;align-items:center;justify-content:center;border:1px solid #3e8b70;border-radius:10px;background:linear-gradient(145deg,#245b4b,#183d35);color:#a7f0cd;font-size:19px;font-weight:800;box-shadow:0 2px 8px #0003;flex-shrink:0}.createReceiptButton:active{transform:scale(.94)}
+@media(max-width:390px){.todoHeader{gap:5px}.todoHeaderTools{gap:5px}.todoHeader .sectionTitle{font-size:15px}.costHeaderToggle{font-size:11px}.todoProgress{font-size:11px;padding:6px}.createReceiptButton{width:32px;height:32px}}#pageSwipe{transform:translateX(0);transition:transform .22s cubic-bezier(.22,.75,.25,1);will-change:transform;touch-action:pan-y;min-height:70vh}#pageSwipe.swiping{transition:none}
 .shopGroup{background:#e8edf2;border:1px solid #d8e0e8;border-radius:16px;padding:10px;margin:12px 0 16px;box-shadow:0 2px 7px #26384a0a}
 .groupDragHandle{color:#91a0ae;font-size:20px;line-height:1;padding:2px 5px 2px 1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex-shrink:0}.groupDragHandle:active{cursor:grabbing}
 .shopTitle{font-size:16px;font-weight:700;color:#263e55;margin:0 2px 10px;display:flex;align-items:center;gap:7px;padding:2px 3px 8px;border-bottom:1px solid #d1dbe5}
@@ -228,7 +233,7 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
   <div id="searchBox"><input id="searchInput" placeholder="Поиск товаров..." oninput="onSearchInput()"><button id="clearSearch" type="button" aria-label="Очистить поиск" title="Очистить поиск" onclick="clearSearch()">×</button></div>
 </div>
 <div id="contentSwipe">
-<div class="sectionTitle">🧺 Нужно купить</div><div id="todoGroups"></div>
+<div class="todoHeader"><div class="sectionTitle">🧺 Нужно купить</div><div class="todoHeaderTools"><label class="costHeaderToggle"><input id="costToggleCurrent" type="checkbox" onchange="toggleCostEnabled(this.checked)"><span>₽</span></label><span id="todoProgress" class="todoProgress">0 из 0</span><button id="createReceiptButton" class="createReceiptButton" type="button" onclick="createReceipt()" title="Сформировать чек и сбросить счётчик" aria-label="Сформировать чек и сбросить счётчик">✔</button></div></div><div id="todoGroups"></div>
 <div class="sectionTitle">✅ Куплено</div><div id="doneGroups" class="doneList"></div>
 </div>
 </div>
@@ -258,7 +263,6 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
 <div class="modal" id="listEditorModal"><div class="modalContent">
   <b id="listEditorTitle">Новая категория</b><input id="listNameInput" placeholder="Название категории" maxlength="40">
   <input id="listIconInput" placeholder="Значок, например 💊" maxlength="4">
-  <label class="costToggle"><input id="listCostEnabled" type="checkbox"> <span><b>Учитывать стоимость</b><small>Запрашивать цену при отметке покупки</small></span></label>
   <div style="display:flex;gap:9px"><button class="primary" onclick="saveListEditor()" style="flex:1">Сохранить</button><button class="secondary" onclick="closeListEditor()" style="flex:1">Отмена</button></div>
 </div></div>
 <div class="modal" id="unitModal"><div class="modalContent">
@@ -290,7 +294,7 @@ function uid(){return "id-"+Date.now().toString(36)+"-"+Math.random().toString(3
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function currentList(){return data.lists.find(x=>x.id===activeListId)||data.lists[0]||null}
 function normalizeItem(x,i){return {id:x.id||uid(),name:String(x.name||"").trim(),amount:Number(x.amount)>0?Number(x.amount):1,unit:x.unit||"шт",shopId:x.shopId||null,order:Number.isFinite(x.order)?x.order:i,purchase:x.purchase&&typeof x.purchase==="object"?{...x.purchase}:null}}
-function normalizeList(x,i){return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((s,j)=>({id:s.id||uid(),name:s.name||"Магазин "+(j+1),order:Number.isFinite(s.order)?s.order:j})):[],todo:(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done:(Array.isArray(x.done)?x.done:[]).map(normalizeItem)}}
+function normalizeList(x,i){return {id:x.id||uid(),name:x.name||"Список "+(i+1),icon:x.icon||"🛒",order:Number.isFinite(x.order)?x.order:i,costEnabled:!!x.costEnabled,receipts:Array.isArray(x.receipts)?x.receipts.filter(r=>r&&typeof r==="object").map(r=>({...r,items:Array.isArray(r.items)?r.items.map(item=>({...item,purchase:item.purchase&&typeof item.purchase==="object"?{...item.purchase}:null})):[]})):[],priceHistory:Array.isArray(x.priceHistory)?x.priceHistory.filter(p=>p&&typeof p==="object").map(p=>({...p})):[],shops:Array.isArray(x.shops)?x.shops.map((s,j)=>({id:s.id||uid(),name:s.name||"Магазин "+(j+1),order:Number.isFinite(s.order)?s.order:j})):[],todo:(Array.isArray(x.todo)?x.todo:[]).map(normalizeItem),done:(Array.isArray(x.done)?x.done:[]).map(normalizeItem)}}
 function migrateLocal(raw){
   if(raw&&Array.isArray(raw.lists))return {data:{schemaVersion:2,revision:Number(raw.revision)||0,updatedAt:raw.updatedAt||"",lists:raw.lists.map(normalizeList)},pending:!!raw.pendingSync,lastSync:Number(raw.lastSync)||0};
   if(raw&&Array.isArray(raw.todo)&&Array.isArray(raw.done)){
@@ -430,6 +434,7 @@ function setupSortable(ul,list,status){
  });
 }
 let uiInitialAnimationPending=true;
+function toggleCostEnabled(enabled){const list=currentList();if(!list)return;list.costEnabled=!!enabled;saveData();render()}
 function render(){ensureDefault();renderTabs();renderShopSelect();const list=currentList();groupItems(list.todo,list,"todoGroups");groupItems(list.done,list,"doneGroups");renderExpenseSummary();if(uiInitialAnimationPending){document.body.classList.add("ui-entering");uiInitialAnimationPending=false;setTimeout(()=>document.body.classList.remove("ui-entering"),500)}}
 function saveData(){localRevision++;pendingSync=true;writeCache();setStatus(navigator.onLine?"⏳ Отправка…":"⏳ Сохранено офлайн");clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncWithServer(),800)}
 function payload(){return {...data,baseRevision:data.revision}}
@@ -487,15 +492,15 @@ function closeListManage(){$("listManageModal").style.display="none"}
 function openListEditor(listId){
  window.editingListId=listId;const list=listId?data.lists.find(x=>x.id===listId):null;
  $("listEditorTitle").textContent=list?"Изменить категорию":"Новая категория";
- $("listNameInput").value=list?list.name:"";$("listIconInput").value=list?list.icon:"📦";$("listCostEnabled").checked=!!list?.costEnabled;
+ $("listNameInput").value=list?list.name:"";$("listIconInput").value=list?list.icon:"📦";
  $("listEditorModal").style.display="flex";setTimeout(()=>$("listNameInput").focus(),100);
 }
 function closeListEditor(){$("listEditorModal").style.display="none";window.editingListId=null}
 function saveListEditor(){
- const name=$("listNameInput").value.trim(),icon=$("listIconInput").value.trim()||"📦",costEnabled=$("listCostEnabled").checked;if(!name){alert("Введи название категории.");return}
+ const name=$("listNameInput").value.trim(),icon=$("listIconInput").value.trim()||"📦";if(!name){alert("Введи название категории.");return}
  const id=window.editingListId,list=id?data.lists.find(x=>x.id===id):null;
  if(data.lists.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){alert("Категория с таким названием уже есть.");return}
- if(list){list.name=name;list.icon=icon;list.costEnabled=costEnabled}else{const created=normalizeList({name,icon,order:data.lists.length,costEnabled},data.lists.length);data.lists.push(created);activeListId=created.id}
+ if(list){list.name=name;list.icon=icon}else{const created=normalizeList({name,icon,order:data.lists.length},data.lists.length);data.lists.push(created);activeListId=created.id}
  saveData();render();closeListEditor();renderListManager();
 }
 function removeList(listId){
@@ -674,32 +679,44 @@ function savePurchase(){
  $("purchaseModal").style.display="none";purchaseTargetId=null;movePurchaseItem(item.id,"todo",purchase);
 }
 function cancelPurchase(){$("purchaseModal").style.display="none";purchaseTargetId=null;render()}
+function currentCycleItems(list){const purchased=list.done.filter(item=>!item.purchase?.receiptId);return {purchased,total:list.todo.length+purchased.length}}
 function renderExpenseSummary(){
- const list=currentList(),bar=$("expenseBar"),fab=$("addFab");if(!list||!list.costEnabled){bar.style.display="none";fab.classList.remove("costs-enabled");return}
- const priced=list.done.filter(item=>item.purchase?.hasPrice&&Number.isFinite(Number(item.purchase.total)));
- const total=priced.reduce((sum,item)=>sum+Number(item.purchase.total),0);
- $("expenseTotal").textContent=formatMoney(total);
- $("expenseCount").textContent=list.done.length+" "+(list.done.length===1?"товар":list.done.length>=2&&list.done.length<=4?"товара":"товаров");
- bar.style.display="flex";fab.classList.add("costs-enabled");
+ const list=currentList(),bar=$("expenseBar"),fab=$("addFab");if(!list){bar.style.display="none";return}
+ const cycle=currentCycleItems(list),count=cycle.purchased.length,total=cycle.total;
+ $("todoProgress").textContent=count+" из "+total;$("costToggleCurrent").checked=!!list.costEnabled;$("createReceiptButton").style.display=list.costEnabled?"inline-flex":"none";
+ if(!list.costEnabled){bar.style.display="none";fab.classList.remove("costs-enabled");return}
+ const priced=cycle.purchased.filter(item=>!item.purchase?.skipReceipt&&item.purchase?.hasPrice&&Number.isFinite(Number(item.purchase.total))),amount=priced.reduce((sum,item)=>sum+Number(item.purchase.total),0);
+ $("expenseTotal").textContent=formatMoney(amount);$("expenseCount").textContent=count+" "+(count===1?"товар":count>=2&&count<=4?"товара":"товаров");
+ bar.style.display=(count||list.receipts.length)?"flex":"none";fab.classList.add("costs-enabled");
 }
-function renderExpenseReport(){
+function renderExpenseReport(receipt){
  const list=currentList(),root=$("expenseReportBody");if(!list){root.innerHTML='<div class="expenseEmpty">Нет данных.</div>';return}
- const total=list.done.reduce((sum,item)=>sum+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0),shopIds=[...list.shops.slice().sort((a,b)=>a.order-b.order).map(shop=>shop.id),null],sections=[];
+ const pendingItems=currentCycleItems(list).purchased.filter(item=>!item.purchase?.skipReceipt),selected=receipt||(pendingItems.length?null:(list.receipts[list.receipts.length-1]||null)),items=selected?(selected.items||[]):pendingItems;
+ const total=items.reduce((sum,item)=>sum+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0),shopIds=[...new Set([...list.shops.slice().sort((a,b)=>a.order-b.order).map(shop=>shop.id),...items.map(item=>item.purchase?.shopId??item.shopId??null)])],sections=[];
  shopIds.forEach(shopId=>{
-  const items=list.done.filter(item=>(item.purchase?.shopId??item.shopId??null)===shopId);if(!items.length)return;
-  const shopTotal=items.reduce((sum,item)=>sum+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0);
-  const rows=items.map(item=>{
-   const purchase=item.purchase,lines=Array.isArray(purchase?.lines)?purchase.lines:null;
+  const group=items.filter(item=>(item.purchase?.shopId??item.shopId??null)===shopId);if(!group.length)return;
+  const shopTotal=group.reduce((sum,item)=>sum+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0);
+  const rows=group.map(item=>{
+   const purchase=item.purchase||{},lines=Array.isArray(purchase.lines)?purchase.lines:null,number=items.indexOf(item)+1;
    if(lines&&(lines.length>1||lines.some(line=>line.componentName))){
-    const detail=lines.map(line=>{const title=line.componentName?esc(line.componentName):esc(item.name),amount=esc(line.amount+" "+(line.unit||item.unit)),cost=line.hasPrice?esc(formatMoney(line.total)):'<span class="expenseNoPrice">цена не указана</span>',basis=line.hasPrice?'<small>'+esc(formatMoney(line.pricePerBase))+' '+esc(line.priceBaseLabel||"")+'</small>':"";return '<div class="expenseRow"><span>'+title+'<br><small>'+amount+'</small> '+basis+'</span><b>'+cost+'</b></div>'}).join("");
-    return '<div class="expenseRow"><span><b>'+esc(item.name)+'</b></span><b>'+esc(formatMoney(purchase.total||0))+'</b></div>'+detail;
+    const detail=lines.map(line=>{const title=line.componentName?esc(line.componentName):esc(item.name),amount=esc(line.amount+" "+(line.unit||item.unit)),cost=line.hasPrice?esc(formatMoney(line.total)):'<span class="expenseNoPrice">цена не указана</span>',basis=line.hasPrice?'<small>'+esc(formatMoney(line.pricePerBase))+' '+esc(line.priceBaseLabel||"")+'</small>':"";return '<div class="expenseRow expenseDetail"><span>'+title+'<br><small>'+amount+'</small> '+basis+'</span><b>'+cost+'</b></div>'}).join("");
+    return '<div class="expenseRow"><span><b>'+number+'. '+esc(item.name)+'</b></span><b>'+esc(formatMoney(purchase.total||0))+'</b></div>'+detail;
    }
-   const quantity=purchase?.actualAmount??item.amount,unit=purchase?.actualUnit||item.unit,detail=purchase?.hasPrice?esc(formatMoney(purchase.total)):'<span class="expenseNoPrice">цена не указана</span>',basis=purchase?.hasPrice?'<small>'+esc(formatMoney(purchase.pricePerBase))+' '+esc(purchase.priceBaseLabel||"")+'</small>':"";
-   return '<div class="expenseRow"><span>'+esc(item.name)+'<br><small>'+esc(quantity+" "+unit)+'</small> '+basis+'</span><b>'+detail+'</b></div>';
+   const quantity=purchase.actualAmount??item.amount,unit=purchase.actualUnit||item.unit,detail=purchase.hasPrice?esc(formatMoney(purchase.total)):'<span class="expenseNoPrice">цена не указана</span>',basis=purchase.hasPrice?'<small>'+esc(formatMoney(purchase.pricePerBase))+' '+esc(purchase.priceBaseLabel||"")+'</small>':"";
+   return '<div class="expenseRow"><span>'+number+'. '+esc(item.name)+'<br><small>'+esc(quantity+" "+unit)+'</small> '+basis+'</span><b>'+detail+'</b></div>';
   }).join("");
   sections.push('<section class="expenseShop"><div class="expenseShopHead"><span>🏪 '+esc(shopName(list,shopId))+'</span><span>'+esc(formatMoney(shopTotal))+'</span></div>'+rows+'</section>');
  });
- root.innerHTML=(sections.join("")||'<div class="expenseEmpty">Пока нет купленных товаров.</div>')+'<div class="expenseGrand"><span>Всего потрачено</span><b>'+esc(formatMoney(total))+'</b></div><div class="expenseEmpty">Куплено товаров: '+list.done.length+'. Покупки без указанной цены не входят в сумму.</div>';
+ const date=selected?.createdAt?new Date(selected.createdAt).toLocaleString():"";
+ root.innerHTML='<div class="expenseEmpty">'+(selected?'Чек № '+esc(selected.number||"—")+' · '+esc(date):"Предварительный просмотр текущей покупки")+'</div>'+(sections.join("")||'<div class="expenseEmpty">В чеке пока нет товаров с учётом пропусков.</div>')+'<div class="expenseGrand"><span>Итого</span><b>'+esc(formatMoney(total))+'</b></div><div class="expenseEmpty">Товаров в чеке: '+items.length+'. Товары без цены не входят в сумму.</div>';
+}
+function createReceipt(){
+ const list=currentList();if(!list||!list.costEnabled)return;const covered=currentCycleItems(list).purchased;
+ if(!covered.length){alert("Пока нет купленных товаров для нового чека.");return}
+ const included=covered.filter(item=>!item.purchase?.skipReceipt);if(!Array.isArray(list.receipts))list.receipts=[];
+ const receiptId=uid(),receipt={id:receiptId,number:list.receipts.length+1,createdAt:new Date().toISOString(),items:included.map(item=>({id:item.id,name:item.name,amount:item.amount,unit:item.unit,shopId:item.purchase?.shopId??item.shopId??null,purchase:item.purchase?{...item.purchase}:null}))};
+ list.receipts.push(receipt);covered.forEach(item=>{item.purchase={...(item.purchase||{}),receiptId}});
+ saveData();render();renderExpenseReport(receipt);$("expenseReportModal").style.display="flex";
 }
 function openExpenseReport(){renderExpenseReport();$("expenseReportModal").style.display="flex"}
 function closeExpenseReport(){$("expenseReportModal").style.display="none"}
