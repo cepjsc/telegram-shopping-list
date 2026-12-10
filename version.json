@@ -1,11 +1,11 @@
 {
-  "version": "1.10.10",
+  "version": "1.10.11",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Уточнено отображение чека: шт, уп и пач идут отдельными строками; объединяются только совпадающие товары с одинаковой ценой и одинаковой единицей. Весовые и объёмные покупки всегда остаются отдельными.",
+  "releaseNotes": "Внутренний рефакторинг: JavaScript разделён на логические модули без изменения формата данных и поведения приложения. Обновлён офлайн-кеш и загрузка файлов Android-приложением.",
   "files": {
     "index.html": {
-      "sha256": "c147d0dd0760d14432c7ac2955d76cea2df831954c7b578c89c71e822ddf6091",
-      "size": 85819
+      "sha256": "12dc3f41a1943bced197a0eccf9a35c01b0e4c19192376812d5a012f9b1c6d11",
+      "size": 32875
     },
     "Sortable.min.js": {
       "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
@@ -14,6 +14,46 @@
     "js/purchases.js": {
       "sha256": "2ef63a21e683316f43117bb11744d9d34ad66371077478f10cd689ccd1197be5",
       "size": 3479
+    },
+    "sw.js": {
+      "sha256": "9963a8ba08f064b3f8f949d927100f93e324c85fa852c5a7a5db91f66b108712",
+      "size": 2319
+    },
+    "js/app-core.js": {
+      "sha256": "426df1067a383acbba71683a44415e3b70540300e87bbf0ef1645101ee3d4038",
+      "size": 4447
+    },
+    "js/app-render.js": {
+      "sha256": "6a41642787510eb1ea813a5f09b92655e46ed1c9af8a37f38260cdee71aa1b0a",
+      "size": 8438
+    },
+    "js/app-sync.js": {
+      "sha256": "2ab7bf5c6c8b67cf68e1bc18a08c47628b63cafdbcee16f10f2fbbdd9c4365cf",
+      "size": 3060
+    },
+    "js/app-lists.js": {
+      "sha256": "6ef5a42df63187b4acaca233a51a190e661d9b10652a05b1e13e5e62a261eb6d",
+      "size": 6920
+    },
+    "js/app-items.js": {
+      "sha256": "2c2bbc03f15f28530e483ef2a90d696044820552b649f63fc801922b1620a60c",
+      "size": 5095
+    },
+    "js/app-purchase.js": {
+      "sha256": "e6a6dcd9d7d149d8295a83b865987bad5e4d9d38c2cd0bd81f63b405e5d8efd2",
+      "size": 10980
+    },
+    "js/app-receipts.js": {
+      "sha256": "353fc85ed57ed02001653953becce3e349be5bd7eed3d2fb361a47cc8b7b846a",
+      "size": 10093
+    },
+    "js/app-navigation.js": {
+      "sha256": "412dcdbfd743520ea8c87cbd1ecbe086451c913b2d92cdf83d91bf208456d1b8",
+      "size": 4234
+    },
+    "js/app-bootstrap.js": {
+      "sha256": "0548eb8ed3b678d2ee82103c710436a5160760089222aa49a1e586342dc6fa12",
+      "size": 679
     }
   }
 }
