@@ -637,7 +637,11 @@ function unitKind(unit){if(unit==="кг"||unit==="г")return "mass";if(unit==="�
 function unitFactor(unit){if(unit==="кг"||unit==="л")return 1000;return 1}
 function priceBaseOptions(kind){if(kind==="mass")return [{value:1000,label:"за 1 кг"},{value:100,label:"за 100 г"},{value:1,label:"за 1 г"}];if(kind==="volume")return [{value:1000,label:"за 1 л"},{value:100,label:"за 100 мл"},{value:1,label:"за 1 мл"}];if(kind==="pack")return [{value:1,label:"за 1 упаковку / пачку"}];return [{value:1,label:"за 1 шт"},{value:10,label:"за 10 шт"},{value:100,label:"за 100 шт"}]}
 function priceHistoryKey(name,shopId,componentName=""){return String(name||"").trim().toLocaleLowerCase()+"|"+(shopId||"")+"|"+String(componentName||"").trim().toLocaleLowerCase()}
-function findPriceHistory(list,item,componentName="",shopId=item.shopId,unit=item.unit){const key=priceHistoryKey(item.name,shopId,componentName),kind=unitKind(unit);return (list.priceHistory||[]).find(p=>priceHistoryKey(p.name,p.shopId,p.componentName||"")===key&&p.kind===kind)||null}
+function findPriceHistory(list,item,componentName="",shopId=item.shopId,unit=item.unit){
+ const kind=unitKind(unit),history=(list.priceHistory||[]).filter(p=>p.name?.trim().toLocaleLowerCase()===(item.name||"").trim().toLocaleLowerCase()&&(p.shopId||null)===(shopId||null)&&p.kind===kind);
+ if(componentName){const key=priceHistoryKey(item.name,shopId,componentName);return history.find(p=>priceHistoryKey(p.name,p.shopId,p.componentName||"")===key)||null}
+ return history.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")))[0]||null;
+}
 function parseDecimal(value){const n=Number(String(value??"").replace(",","."));return Number.isFinite(n)?n:0}
 function formatMoney(value){return new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(value)+" ₽"}
 function getPurchaseTotal(price,base,amount,unit){const canonical=amount*unitFactor(unit);return price>0&&base>0?price*canonical/base:0}
@@ -699,7 +703,7 @@ function openPurchaseModal(id){
  const list=currentList(),item=list.todo.find(x=>x.id===id);if(!item)return;purchaseTargetId=id;
  $("purchaseTitle").textContent="🧾 Подтверждение покупки";$("purchaseProductName").textContent=item.name;
  const shopSelect=$("purchaseShopSelect");shopSelect.innerHTML="";shopSelect.add(new Option("Без магазина",""));list.shops.slice().sort((a,b)=>a.order-b.order).forEach(shop=>shopSelect.add(new Option(shop.name,shop.id)));shopSelect.value=item.shopId||"";
- $("purchaseLines").innerHTML="";const history=findPriceHistory(list,item,"",item.shopId,item.unit);createPurchaseLine(history?{...history,amount:item.amount||1,unit:item.unit}:{amount:item.amount||1,unit:item.unit},true);
+ $("purchaseLines").innerHTML="";const history=findPriceHistory(list,item,"",item.shopId,item.unit);createPurchaseLine(history?{...history,amount:item.amount||1,unit:item.unit}:{componentName:"Цена 1",amount:item.amount||1,unit:item.unit},true);
  shopSelect.onchange=()=>{Array.from($("purchaseLines").querySelectorAll(".purchaseLine")).forEach(line=>refreshPurchaseLine(line,null,true))};$("purchaseModal").style.display="flex";
 }
 function updatePurchasePreview(){
