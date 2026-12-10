@@ -23,8 +23,9 @@ h1{text-align:center;font-size:25px;margin:12px 0 18px}.version{font-size:12px;c
 .todoHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 2px 9px;min-width:0}.todoHeader .sectionTitle{margin:0;white-space:nowrap}.todoHeaderTools{display:flex;align-items:center;gap:7px;min-width:0}
 .costHeaderToggle{display:flex;align-items:center;gap:4px;color:#aebdcb;font-size:12px;white-space:nowrap}.costHeaderToggle input{width:16px;height:16px;accent-color:#58a6e7;margin:0}.costHeaderToggle span{font-weight:700}
 .todoProgress{font-size:12px;font-weight:700;color:#d4e4f2;background:#26384b;border:1px solid #3a526a;border-radius:9px;padding:7px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}#todoProgress{font-family:inherit;cursor:pointer}#todoProgress:active{filter:brightness(1.2);transform:scale(.97)}
+ .cancelPurchaseButton{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #405b75;border-radius:10px;background:linear-gradient(145deg,#26394d,#1b2a3a);color:#b9d8f3;font-size:21px;font-weight:700;line-height:1;padding:0;flex-shrink:0}.cancelPurchaseButton:active{transform:scale(.94)}
 .createReceiptButton{width:34px;height:34px;display:none;align-items:center;justify-content:center;border:1px solid #3e8b70;border-radius:10px;background:linear-gradient(145deg,#245b4b,#183d35);color:#a7f0cd;font-size:19px;font-weight:800;box-shadow:0 2px 8px #0003;flex-shrink:0}.createReceiptButton:active{transform:scale(.94)}
-@media(max-width:390px){.todoHeader{gap:5px}.todoHeaderTools{gap:5px}.todoHeader .sectionTitle{font-size:15px}.costHeaderToggle{font-size:11px}.todoProgress{font-size:11px;padding:6px}.createReceiptButton{width:32px;height:32px}}#pageSwipe{transform:translateX(0);transition:transform .22s cubic-bezier(.22,.75,.25,1);will-change:transform;touch-action:pan-y;min-height:70vh}#pageSwipe.swiping{transition:none}
+@media(max-width:390px){.todoHeader{gap:5px}.todoHeaderTools{gap:4px}.todoHeader .sectionTitle{font-size:15px}.costHeaderToggle{font-size:11px}.todoProgress{font-size:11px;padding:6px}.createReceiptButton{width:32px;height:32px}.cancelPurchaseButton{width:30px;height:32px}}#pageSwipe{transform:translateX(0);transition:transform .22s cubic-bezier(.22,.75,.25,1);will-change:transform;touch-action:pan-y;min-height:70vh}#pageSwipe.swiping{transition:none}
 .shopGroup{background:#e8edf2;border:1px solid #d8e0e8;border-radius:16px;padding:10px;margin:12px 0 16px;box-shadow:0 2px 7px #26384a0a}
 .groupDragHandle{color:#91a0ae;font-size:20px;line-height:1;padding:2px 5px 2px 1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex-shrink:0}.groupDragHandle:active{cursor:grabbing}
 .shopTitle{font-size:16px;font-weight:700;color:#263e55;margin:0 2px 10px;display:flex;align-items:center;gap:7px;padding:2px 3px 8px;border-bottom:1px solid #d1dbe5}
@@ -54,6 +55,7 @@ li{background:white;padding:13px 11px;margin-bottom:9px;display:flex;align-items
 .expenseCounterTools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px;border:1px solid #dfe5ec;border-radius:11px;background:#f4f6f8;color:#485565;font-size:13px}.expenseCounterTools button{padding:8px 10px!important;font-size:12px!important;white-space:nowrap}
 .expenseBarMain,.expenseBarMeta{display:flex;flex-direction:column;gap:3px}.expenseBarMain small,.expenseBarMeta small{font-size:9px;letter-spacing:.09em;color:#93a9bf}.expenseBarMain b{font-size:19px;font-variant-numeric:tabular-nums;color:#a8d9ff}.expenseBarMeta{text-align:right}.expenseBarMeta b{font-size:12px;color:#eaf4ff}.fab.costs-enabled{bottom:88px}
 @media(max-width:390px){#expenseBar{left:9px;right:9px;width:calc(100% - 18px);padding:9px 11px}.expenseBarMain b{font-size:17px}}
+.cancelPurchaseContent{max-height:86vh}.cancelPurchaseRow{display:flex;align-items:flex-start;gap:11px;padding:12px 3px;border-bottom:1px solid #2a3c50;cursor:pointer}.cancelPurchaseRow:last-child{border-bottom:0}.cancelPurchaseRow input{width:19px;height:19px;flex-shrink:0;margin:2px 0 0;accent-color:#65b8ff}.cancelPurchaseInfo{display:flex;flex-direction:column;gap:4px;min-width:0}.cancelPurchaseInfo b{color:#eaf4ff;font-size:14px}.cancelPurchaseInfo small{color:#91a5ba;font-size:11px;overflow-wrap:anywhere}
 .shopManageRow:last-child,.listManageRow:last-child{border-bottom:0}
 .shopManageActions{display:flex;gap:8px}.shopManageActions button{flex:1}
 .modalContent input,.modalContent select{padding:11px;font-size:15px;border-radius:10px;border:1px solid #ddd;background:white}
@@ -234,7 +236,7 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
   <div id="searchBox"><input id="searchInput" placeholder="Поиск товаров..." oninput="onSearchInput()"><button id="clearSearch" type="button" aria-label="Очистить поиск" title="Очистить поиск" onclick="clearSearch()">×</button></div>
 </div>
 <div id="contentSwipe">
-<div class="todoHeader"><div class="sectionTitle">🧺 Нужно купить</div><div class="todoHeaderTools"><label class="costHeaderToggle"><input id="costToggleCurrent" type="checkbox" onchange="toggleCostEnabled(this.checked)"><span>₽</span></label><button id="todoProgress" class="todoProgress" type="button" onclick="confirmResetCounter()" title="Сбросить счётчик">0 из 0</button><button id="createReceiptButton" class="createReceiptButton" type="button" onclick="createReceipt()" title="Сформировать чек и сбросить счётчик" aria-label="Сформировать чек и сбросить счётчик">✔</button></div></div><div id="todoGroups"></div>
+<div class="todoHeader"><div class="sectionTitle">🧺 Нужно купить</div><div class="todoHeaderTools"><label class="costHeaderToggle"><input id="costToggleCurrent" type="checkbox" onchange="toggleCostEnabled(this.checked)"><span>₽</span></label><button id="todoProgress" class="todoProgress" type="button" onclick="confirmResetCounter()" title="Сбросить счётчик">0 из 0</button><button id="cancelPurchaseButton" class="cancelPurchaseButton" type="button" onclick="openCancelPurchaseModal()" title="Отменить покупку" aria-label="Отменить покупку" style="display:none">↶</button><button id="createReceiptButton" class="createReceiptButton" type="button" onclick="createReceipt()" title="Сформировать чек и сбросить счётчик" aria-label="Сформировать чек и сбросить счётчик">✔</button></div></div><div id="todoGroups"></div>
 <div class="sectionTitle">✅ Куплено</div><div id="doneGroups" class="doneList"></div>
 </div>
 </div>
@@ -280,6 +282,7 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
   <small class="purchaseHint">По умолчанию одна цена. При добавлении второй количество первой делится поровну, если это возможно. Названия цен можно менять, а единицу измерения — выбирать отдельно для каждой строки.</small>
   <div class="purchaseActions"><button class="primary" onclick="savePurchase()">Подтвердить</button><button class="secondary" onclick="skipPurchase()">Пропустить товар</button><button class="secondary" onclick="cancelPurchase()">Отмена</button></div>
 </div></div>
+<div class="modal" id="cancelPurchaseModal"><div class="modalContent cancelPurchaseContent"><b>↶ Отменить покупку</b><small class="purchaseHint">Выбери покупки, которые нужно вернуть в «Нужно купить». Можно отметить несколько.</small><div id="cancelPurchaseList"></div><div class="purchaseActions"><button class="primary" onclick="confirmCancelPurchases()">Вернуть выбранное</button><button class="secondary" onclick="closeCancelPurchaseModal()">Закрыть</button></div></div></div>
 <div class="modal" id="expenseReportModal"><div class="modalContent expenseReportContent">
   <b>🧾 Отчёт о покупках</b>
   <div id="expenseReportBody"></div>
@@ -593,7 +596,7 @@ function movePurchaseItem(id,status,purchase){
  const item=from.splice(index,1)[0];
  if(!Array.isArray(list.counterPurchasedIds))list.counterPurchasedIds=[];
  if(status==="todo"){
-  item.purchase=purchase||null;
+  item.purchase=purchase||{hasPrice:false,total:null,purchasedAt:new Date().toISOString(),actualAmount:item.amount,actualUnit:item.unit,shopId:item.shopId||null};
   if(!list.counterPurchasedIds.includes(item.id))list.counterPurchasedIds.push(item.id);
  }else{
   item.purchase=null;
@@ -759,12 +762,69 @@ function renderExpenseReport(receipt){
  $("expenseCounterValue").textContent=counter.purchased.length+" из "+counter.total;
  root.innerHTML='<div class="expenseEmpty">'+(selected?'Чек № '+esc(selected.number||"—")+' · '+esc(date):"Предварительный просмотр текущей покупки")+'</div>'+(sections.join("")||'<div class="expenseEmpty">В чеке пока нет товаров с учётом пропусков.</div>')+'<div class="expenseGrand"><span>Итого</span><b>'+esc(formatMoney(total))+'</b></div><div class="expenseEmpty">Товаров в чеке: '+items.length+'. Товары без цены не входят в сумму.</div>';
 }
+function receiptUnitInfo(unit){
+ const u=String(unit||"шт").toLowerCase();
+ if(u==="кг")return {kind:"mass",factor:1000,base:"г"};
+ if(u==="г")return {kind:"mass",factor:1,base:"г"};
+ if(u==="л")return {kind:"volume",factor:1000,base:"мл"};
+ if(u==="мл")return {kind:"volume",factor:1,base:"мл"};
+ return {kind:"unit:"+u,factor:1,base:u};
+}
+function aggregateReceiptItems(items){
+ const groups=new Map();
+ items.forEach(item=>{
+  const purchase=item.purchase||{},unit=purchase.actualUnit||item.unit||"шт",info=receiptUnitInfo(unit);
+  const shopId=purchase.shopId??item.shopId??null,key=[String(item.name||"").trim().toLocaleLowerCase(),shopId||"",info.kind].join("|");
+  let group=groups.get(key);
+  if(!group){group={id:item.id,name:item.name,shopId,kind:info.kind,base:info.base,quantityBase:0,total:0,hasPrice:false,sourceCount:0};groups.set(key,group)}
+  const amount=Number(purchase.actualAmount??item.amount)||0;
+  group.quantityBase+=amount*info.factor;group.sourceCount++;
+  if(purchase.hasPrice&&Number.isFinite(Number(purchase.total))){group.total+=Number(purchase.total);group.hasPrice=true}
+ });
+ return Array.from(groups.values()).map(group=>{
+  let amount=group.quantityBase,unit=group.base;
+  if(group.kind==="mass"&&amount>=1000){amount/=1000;unit="кг"}
+  if(group.kind==="volume"&&amount>=1000){amount/=1000;unit="л"}
+  amount=Math.round(amount*1000)/1000;
+  const purchase={hasPrice:group.hasPrice,total:group.hasPrice?Math.round(group.total*100)/100:null,actualAmount:amount,actualUnit:unit,shopId:group.shopId,aggregatedCount:group.sourceCount};
+  return {id:group.id,name:group.name,amount,unit,shopId:group.shopId,purchase};
+ });
+}
+function openCancelPurchaseModal(){
+ const list=currentList();if(!list)return;
+ const ids=new Set(list.counterPurchasedIds||[]);
+ const items=list.done.filter(item=>ids.has(item.id)).sort((a,b)=>String(b.purchase?.purchasedAt||"").localeCompare(String(a.purchase?.purchasedAt||"")));
+ const root=$("cancelPurchaseList");
+ if(!items.length){root.innerHTML='<div class="expenseEmpty">В текущем цикле ещё нет покупок, которые можно отменить.</div>'}
+ else root.innerHTML=items.map(item=>{
+  const p=item.purchase||{},amount=p.actualAmount??item.amount,unit=p.actualUnit||item.unit,shop=shopName(list,p.shopId??item.shopId??null),price=p.hasPrice&&Number.isFinite(Number(p.total))?formatMoney(p.total):"цена не указана";
+  const time=p.purchasedAt?new Date(p.purchasedAt).toLocaleString():"";
+  return '<label class="cancelPurchaseRow"><input type="checkbox" value="'+esc(item.id)+'"><span class="cancelPurchaseInfo"><b>'+esc(item.name)+'</b><small>'+esc(amount+" "+unit)+' · '+esc(shop)+' · '+esc(price)+'</small>'+(time?'<small>'+esc(time)+'</small>':"")+'</span></label>';
+ }).join("");
+ $("cancelPurchaseModal").style.display="flex";
+}
+function closeCancelPurchaseModal(){$("cancelPurchaseModal").style.display="none"}
+function confirmCancelPurchases(){
+ const list=currentList();if(!list)return;
+ const selected=new Set(Array.from($("cancelPurchaseList").querySelectorAll('input[type="checkbox"]:checked')).map(input=>input.value));
+ if(!selected.size){alert("Выбери хотя бы одну покупку.");return}
+ const completed=new Set(list.counterPurchasedIds||[]),restored=[];
+ list.done=list.done.filter(item=>{
+  if(!selected.has(item.id)||!completed.has(item.id))return true;
+  item.purchase=null;restored.push(item);return false;
+ });
+ if(!restored.length){closeCancelPurchaseModal();return}
+ list.todo.unshift(...restored);
+ list.counterPurchasedIds=(list.counterPurchasedIds||[]).filter(id=>!selected.has(id));
+ // Знаменатель не меняется: отменённая покупка снова становится ожидающей.
+ saveData();closeCancelPurchaseModal();render();
+}
 function createReceipt(){
  const list=currentList();if(!list||!list.costEnabled)return;
  const cycle=currentCycleItems(list),covered=cycle.purchased.filter(item=>item.purchase&&!item.purchase.receiptId&&!item.purchase.skipReceipt);
  if(!covered.length){alert("В текущем списке пока нет новых покупок для чека.");return}
  if(!Array.isArray(list.receipts))list.receipts=[];
- const receiptId=uid(),receipt={id:receiptId,number:list.receipts.length+1,createdAt:new Date().toISOString(),items:covered.map(item=>({id:item.id,name:item.name,amount:item.amount,unit:item.unit,shopId:item.purchase?.shopId??item.shopId??null,purchase:item.purchase?{...item.purchase}:null}))};
+ const receiptId=uid(),receipt={id:receiptId,number:list.receipts.length+1,createdAt:new Date().toISOString(),items:aggregateReceiptItems(covered)};
  list.receipts.push(receipt);covered.forEach(item=>{item.purchase={...(item.purchase||{}),receiptId}});
  // Чек закрывает цикл: оставшиеся товары формируют знаменатель нового списка.
  list.counterPurchasedIds=[];
