@@ -33,6 +33,8 @@ function confirmResetCounter(){
  // Новый цикл без чека: купленные товары остаются на месте, прогресс очищается,
  // а знаменатель становится равен количеству товаров, оставшихся к покупке.
  list.currentPurchases=[];
+ list.currentReceiptTotal=0;
+ list.currentReceiptShopName="";
  list.counterPurchasedIds=[];
  list.counterTotal=list.todo.length;
  saveData();render();
