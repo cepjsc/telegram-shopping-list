@@ -102,6 +102,7 @@ function confirmCancelPurchases(){
  const removed=(list.currentPurchases||[]).filter(entry=>selected.has(entry.id));
  if(!removed.length){closeCancelPurchaseModal();return}
  list.currentPurchases=(list.currentPurchases||[]).filter(entry=>!selected.has(entry.id));
+ list.currentReceiptTotal=0;
  const affectedIds=new Set(removed.map(entry=>entry.itemId).filter(Boolean));
  affectedIds.forEach(itemId=>{
   if(list.currentPurchases.some(entry=>entry.itemId===itemId))return;
