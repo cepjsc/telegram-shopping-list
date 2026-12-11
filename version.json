@@ -16,7 +16,7 @@
       "size": 3519
     },
     "sw.js": {
-      "sha256": "54a9b3407767d0b9eaac703ec0cc29ba934f4bc5fe14679cc9d8bca3670b9d86",
+      "sha256": "c968d32835bbcddecf6b1eb8562750ef988470036d25a29471e60669e9744e47",
       "size": 2320
     },
     "js/app-core.js": {
@@ -36,7 +36,7 @@
       "size": 6920
     },
     "js/app-items.js": {
-      "sha256": "76b8e5fd47a8ee325d16f804f7e7445b9980bbb4545dc0f9cda60c952ad1572a",
+      "sha256": "dcf531bd10fd6ede9018f0c734ccde461bc9ae92cc9771b399515f981fea599d",
       "size": 5224
     },
     "js/app-purchase.js": {
