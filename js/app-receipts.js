@@ -169,10 +169,7 @@ function renderReceiptWorkspace(){
  else if(receiptViewMode==="history")renderReceiptHistory(list,root);
  else renderReceiptPeriodReport(list,root);
 }
-function receiptBuildProductOptions(list){
- const names=[...new Set([...list.todo,...list.done].map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ru"));
- return '<datalist id="receiptProductCatalog">'+names.map(n=>'<option value="'+esc(n)+'"></option>').join("")+'</datalist>';
-}
+
 function renderEditableReceipt(list,root,receipt){
  const pending=!receipt,items=pending?pendingReceiptItems(list):receipt.items||[],rows=receiptBuildRows(items);
  const storedTotal=pending?Number(list.currentReceiptTotal)||0:Number(receipt.total)||0;
@@ -181,13 +178,13 @@ function renderEditableReceipt(list,root,receipt){
  const shopValue=receipt?.shopName||list.currentReceiptShopName||receiptSelectedShop(list,rows);
  receiptEditContext={pending,receipt,items,rows,shopName:shopValue,total:totalValue};
  receiptEditingTarget=receipt?{type:"receipt",id:receipt.id}:{type:"pending"};
- let html='<div class="receiptPaper"><div class="receiptStoreHead"><input class="receiptStoreName" id="receiptStoreName" list="receiptShopCatalog" placeholder="Название магазина" value="'+esc(shopValue)+'"><div class="receiptPaperSub">'+(receipt?'ЧЕК № '+esc(receipt.number||"—")+' · ':'')+esc(new Date(receipt?.createdAt||Date.now()).toLocaleString())+'</div></div>'+receiptBuildProductOptions(list)+'<datalist id="receiptShopCatalog">'+list.shops.map(s=>'<option value="'+esc(s.name)+'"></option>').join("")+'</datalist><div class="receiptDash"></div>';
+ let html='<div class="receiptPaper"><div class="receiptStoreHead"><div class="receiptPickerWrap receiptShopPicker"><input class="receiptStoreName" id="receiptStoreName" autocomplete="off" placeholder="Название магазина" value="'+esc(shopValue)+'"><div class="receiptPickerMenu" id="receiptShopPickerMenu"></div></div><div class="receiptPaperSub">'+(receipt?'ЧЕК № '+esc(receipt.number||"—")+' · ':'')+esc(new Date(receipt?.createdAt||Date.now()).toLocaleString())+'</div></div><div class="receiptDash"></div>';
  if(!rows.length)html+='<div class="receiptNoData">Пока нет покупок.</div>';
  rows.forEach((row,index)=>{
   const line=row.line,unit=line.unit||"шт",qty=Number(line.amount)||1,amount=line.hasPrice&&Number(line.total)>=0?Number(line.total):null;
   const unitPrice=amount!==null&&qty>0?amount/qty:"";
   const variant=row.variantCount>1&&row.variantNumber>1?'<span class="receiptVariant">Вариант '+row.variantNumber+'</span>':"";
-  html+='<div class="receiptProduct" data-receipt-row="'+index+'"><div class="receiptProductNameRow"><input class="receiptProductName" list="receiptProductCatalog" data-r-name="'+index+'" value="'+esc(row.name)+'" placeholder="Название товара">'+variant+'<button class="receiptRemoveLine" type="button" title="Удалить позицию" onclick="removeReceiptLine('+index+')">×</button></div><div class="receiptProductDetails"><div class="receiptQtyControls"><button type="button" onclick="adjustReceiptQty('+index+',-1)">−</button><input type="number" min="0.001" step="0.1" inputmode="decimal" data-r-qty="'+index+'" value="'+esc(qty)+'"><button type="button" onclick="adjustReceiptQty('+index+',1)">+</button><select data-r-unit="'+index+'">'+purchaseUnitOptions().map(u=>'<option value="'+u+'" '+(u===unit?'selected':'')+'>'+u+'</option>').join("")+'</select></div><label class="receiptPriceField">Цена за 1 '+esc(unit)+'<input type="number" min="0" step="0.01" inputmode="decimal" data-r-price="'+index+'" value="'+esc(unitPrice)+'" placeholder="—"></label><label class="receiptSumField">Сумма, ₽<input type="number" min="0" step="0.01" inputmode="decimal" data-r-total="'+index+'" value="'+(amount===null?"":esc(amount))+'" placeholder="—"></label></div><div class="receiptEstimateLabel" data-r-estimate="'+index+'">'+(line.estimated?'<span>Предполагаемая цена</span>':"")+'</div></div>';
+  html+='<div class="receiptProduct" data-receipt-row="'+index+'"><div class="receiptProductNameRow"><div class="receiptPickerWrap receiptProductPicker"><input class="receiptProductName" autocomplete="off" data-r-name="'+index+'" value="'+esc(row.name)+'" placeholder="Название товара"><div class="receiptPickerMenu" data-r-picker-menu="'+index+'"></div></div>'+variant+'<button class="receiptRemoveLine" type="button" title="Удалить позицию" onclick="removeReceiptLine('+index+')">×</button></div><div class="receiptProductDetails"><div class="receiptQtyControls"><button type="button" onclick="adjustReceiptQty('+index+',-1)">−</button><input type="number" min="0.001" step="0.1" inputmode="decimal" data-r-qty="'+index+'" value="'+esc(qty)+'"><button type="button" onclick="adjustReceiptQty('+index+',1)">+</button><select data-r-unit="'+index+'">'+purchaseUnitOptions().map(u=>'<option value="'+u+'" '+(u===unit?'selected':'')+'>'+u+'</option>').join("")+'</select></div><label class="receiptPriceField">Цена за 1 '+esc(unit)+'<input type="number" min="0" step="0.01" inputmode="decimal" data-r-price="'+index+'" value="'+esc(unitPrice)+'" placeholder="—"></label><label class="receiptSumField">Сумма, ₽<input type="number" min="0" step="0.01" inputmode="decimal" data-r-total="'+index+'" value="'+(amount===null?"":esc(amount))+'" placeholder="—"></label></div><div class="receiptEstimateLabel" data-r-estimate="'+index+'">'+(line.estimated?'<span>Предполагаемая цена</span>':"")+'</div></div>';
  });
  const canEstimate=rows.some(r=>!r.line.hasPrice||r.line.estimated);
  html+='<div class="receiptDash"></div><div class="receiptTotalEdit"><span>ИТОГО</span><input id="receiptGrandTotal" type="number" min="0" step="0.01" inputmode="decimal" value="'+(totalValue>0?esc(totalValue):"")+'" placeholder="0,00 ₽"></div><div id="receiptEstimateSummary" class="receiptEstimateSummary"></div><div class="receiptPaperActions"><button class="secondary" onclick="saveReceiptWorkspace()">Сохранить</button>'+(pending?'<button class="primary" onclick="createReceipt()">Сформировать чек</button>':'<button class="secondary" onclick="setReceiptView(\'history\')">К архиву</button><button class="dangerReceipt" onclick="deleteReceipt(\''+esc(receipt.id)+'\')">Удалить чек</button>')+'</div></div>';
@@ -198,8 +195,31 @@ function receiptReadDomRows(){
  const root=$("expenseReportBody"),ctx=receiptEditContext;if(!ctx)return [];
  return ctx.rows.map((row,index)=>({row,index,name:root.querySelector('[data-r-name="'+index+'"]')?.value?.trim()||row.name,qty:parseDecimal(root.querySelector('[data-r-qty="'+index+'"]')?.value),unit:root.querySelector('[data-r-unit="'+index+'"]')?.value||row.line.unit||"шт",priceRaw:String(root.querySelector('[data-r-price="'+index+'"]')?.value??"").trim(),totalRaw:String(root.querySelector('[data-r-total="'+index+'"]')?.value??"").trim()})).filter(x=>!root.querySelector('[data-receipt-row="'+x.index+'"]')?.classList.contains("receipt-row-removed"));
 }
+
+function receiptPickerAttach(input,menu,values,onSelect){
+ if(!input||!menu)return;
+ const render=()=>{
+  const q=input.value.trim().toLocaleLowerCase();
+  const matches=values().filter(v=>String(v).toLocaleLowerCase().includes(q));
+  menu.innerHTML="";
+  if(!matches.length){menu.innerHTML='<div class="receiptPickerEmpty">Ничего не найдено</div>';menu.style.display="block";return}
+  matches.forEach(value=>{
+   const option=document.createElement("button");option.type="button";option.className="receiptPickerOption";option.textContent=value;
+   option.addEventListener("mousedown",e=>e.preventDefault());
+   option.addEventListener("click",()=>{input.value=value;menu.style.display="none";onSelect?.(value);input.dispatchEvent(new Event("change",{bubbles:true}))});
+   menu.appendChild(option);
+  });
+  menu.style.display="block";
+ };
+ input.addEventListener("focus",render);input.addEventListener("click",render);input.addEventListener("input",render);
+ input.addEventListener("keydown",e=>{if(e.key==="Escape")menu.style.display="none";if(e.key==="ArrowDown"&&menu.firstElementChild){e.preventDefault();menu.firstElementChild.focus()}});
+ input.addEventListener("blur",()=>setTimeout(()=>{menu.style.display="none"},180));
+}
 function receiptAttachLiveHandlers(){
  const root=$("expenseReportBody"),ctx=receiptEditContext;if(!ctx)return;
+ const list=currentList();
+ receiptPickerAttach($("receiptStoreName"),$("receiptShopPickerMenu"),()=>list.shops.slice().sort((a,b)=>a.order-b.order).map(s=>s.name));
+ ctx.rows.forEach((row,i)=>receiptPickerAttach(root.querySelector('[data-r-name="'+i+'"]'),root.querySelector('[data-r-picker-menu="'+i+'"]'),()=>[...new Set([...list.todo,...list.done].map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ru")),()=>refreshReceiptVariantBadges()));
  const sync=(changed,index)=>{
   const qtyEl=root.querySelector('[data-r-qty="'+index+'"]'),priceEl=root.querySelector('[data-r-price="'+index+'"]'),totalEl=root.querySelector('[data-r-total="'+index+'"]');
   const q=Math.max(0,parseDecimal(qtyEl?.value)),priceRaw=String(priceEl?.value??"").trim(),sumRaw=String(totalEl?.value??"").trim();
