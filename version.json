@@ -4,8 +4,8 @@
   "releaseNotes": "Чек переделан под кассовый формат: редактирование магазина, товаров, количества, единиц, цены и суммы; расчёт предполагаемых цен; удаление чеков.",
   "files": {
     "index.html": {
-      "sha256": "579ab2242427ce6fa05d6c50a3babf5f1864e84caed423ad6d1183ab66b361cb",
-      "size": 38491
+      "sha256": "ec3667dd4a18d80a258dc9171651cfd5509af67a60e4ebbb87ed88719c02b50e",
+      "size": 38484
     },
     "Sortable.min.js": {
       "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
@@ -44,8 +44,8 @@
       "size": 11730
     },
     "js/app-receipts.js": {
-      "sha256": "354a5c23f520ae0d34ecd91139086b9de52b52d073cb6efdd31fbb4f4fd5de21",
-      "size": 32637
+      "sha256": "ef4edb0659a5ed4a941987a9b13e7c542a88a08149a0a6bfb1c7fe91d878a3f2",
+      "size": 32729
     },
     "js/app-navigation.js": {
       "sha256": "412dcdbfd743520ea8c87cbd1ecbe086451c913b2d92cdf83d91bf208456d1b8",
