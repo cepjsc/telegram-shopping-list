@@ -132,44 +132,177 @@ function createReceipt(){
 function openExpenseReport(){renderExpenseReport();$("expenseReportModal").style.display="flex"}
 
 
-/* Редактирование чеков, архив и отчёты */
-let receiptViewMode="current",receiptEditingTarget=null,receiptReportRange=null;
+
+/* Редактируемый кассовый чек 1.10.16 */
+let receiptViewMode="current",receiptEditingTarget=null,receiptReportRange=null,receiptEditContext=null;
 function receiptEnsureTabs(){
  if(document.getElementById("receiptTabs"))return;
  const root=$("expenseReportBody"),tabs=document.createElement("div");tabs.id="receiptTabs";tabs.className="expenseTabs";
  tabs.innerHTML='<button id="receiptTabCurrent" class="active" onclick="setReceiptView(\'current\')">Текущий</button><button id="receiptTabHistory" onclick="setReceiptView(\'history\')">История</button><button id="receiptTabReports" onclick="setReceiptView(\'reports\')">Отчёты</button>';
  root.parentNode.insertBefore(tabs,root);
- const style=document.createElement("style");style.textContent='.expenseTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:-20px;z-index:2;padding:4px 0 10px;background:linear-gradient(155deg,#1b2939,#111b28 78%)}.expenseTabs button{padding:9px 5px!important;font-size:12px!important;background:#1a2a3c;border:1px solid #35495e!important;color:#a9bfd5!important}.expenseTabs button.active{background:linear-gradient(135deg,#376f9f,#284f75);color:#fff!important;border-color:#65a8dc!important}.receiptToolbar{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 12px}.receiptToolbar button{padding:8px 10px!important;font-size:12px!important}.receiptEditShop{padding:10px;border:1px solid #34485e;border-radius:12px;margin:9px 0;background:#142131}.receiptEditHead{display:flex;gap:7px;margin-bottom:8px}.receiptEditHead input{flex:1;min-width:0;font-weight:700}.receiptEditLine{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:8px 0;border-top:1px solid #2a3c50}.receiptEditLine label,.receiptReportFilters label{display:flex;flex-direction:column;gap:4px;color:#91a5ba;font-size:10px}.receiptEditLine input,.receiptEditLine select,.receiptReportFilters input{width:100%;min-width:0;padding:9px!important;font-size:13px!important}.receiptEditLine .receiptLineTotalInput{border:2px solid #54b9ff!important;color:#eff8ff;font-weight:800;font-size:16px!important}.receiptLineCalculated{grid-column:1/-1;text-align:right;color:#9bd2ff;font-size:11px}.receiptGrand,.receiptReportSummary{display:flex;justify-content:space-between;align-items:center;padding:13px;margin:12px 0;border:1px solid #42627e;border-radius:13px;background:linear-gradient(135deg,#18334a,#17283a);color:#eaf4ff}.receiptGrand b,.receiptReportSummary b{font-size:22px;color:#9bd2ff}.receiptHistoryRow,.receiptReportStore{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid #2a3c50;color:#dcecff}.receiptHistoryRow{cursor:pointer}.receiptHistoryRow small{display:block;color:#91a5ba;margin-top:4px}.receiptReportFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.receiptNoData{padding:20px 4px;text-align:center;color:#91a2b6;font-size:13px}';
- document.head.appendChild(style);
 }
 function setReceiptView(mode){receiptViewMode=mode;["current","history","reports"].forEach(x=>$("receiptTab"+x[0].toUpperCase()+x.slice(1))?.classList.toggle("active",x===mode));renderReceiptWorkspace()}
-function openExpenseReport(){receiptEnsureTabs();receiptViewMode="current";receiptEditingTarget=null;setReceiptView("current");$("expenseReportModal").style.display="flex"}
+function openExpenseReport(){receiptEnsureTabs();receiptViewMode="current";receiptEditingTarget=null;receiptEditContext=null;setReceiptView("current");$("expenseReportModal").style.display="flex"}
 function receiptUnitFactor(unit){return unit==="кг"||unit==="л"?1000:1}
 function receiptUnitBase(unit){return unit==="кг"||unit==="л"?1000:1}
 function receiptBaseLabel(unit){return unit==="кг"?"за 1 кг":unit==="г"?"за 1 г":unit==="л"?"за 1 л":unit==="мл"?"за 1 мл":unit==="уп"?"за 1 упаковку":unit==="пач"?"за 1 пачку":"за 1 шт"}
-function receiptHistorySave(list,name,shopId,line,at){if(!line.hasPrice)return;if(!Array.isArray(list.priceHistory))list.priceHistory=[];const kind=unitKind(line.unit),key=priceHistoryKey(name,shopId,line.componentName||""),record={name,componentName:line.componentName||"",shopId:shopId||null,kind,pricePerBase:Number(line.pricePerBase),priceBase:Number(line.priceBase)||receiptUnitBase(line.unit),priceBaseLabel:line.priceBaseLabel||receiptBaseLabel(line.unit),updatedAt:at};const i=list.priceHistory.findIndex(x=>priceHistoryKey(x.name,x.shopId,x.componentName||"")===key&&x.kind===kind);if(i>=0)list.priceHistory[i]=record;else list.priceHistory.push(record)}
+function receiptHistorySave(list,name,shopId,line,at){if(!line.hasPrice)return;if(!Array.isArray(list.priceHistory))list.priceHistory=[];const kind=unitKind(line.unit),key=priceHistoryKey(name,shopId,line.componentName||""),record={name,componentName:line.componentName||"",shopId:shopId||null,kind,pricePerBase:Number(line.pricePerBase),priceBase:Number(line.priceBase)||receiptUnitBase(line.unit),priceBaseLabel:line.priceBaseLabel||receiptBaseLabel(line.unit),estimated:!!line.estimated,updatedAt:at};const i=list.priceHistory.findIndex(x=>priceHistoryKey(x.name,x.shopId,x.componentName||"")===key&&x.kind===kind);if(i>=0)list.priceHistory[i]=record;else list.priceHistory.push(record)}
 function receiptNormalizePurchase(item){const p=item.purchase||(item.purchase={});if(!Array.isArray(p.lines)||!p.lines.length)p.lines=[{componentName:"",amount:p.actualAmount??item.amount??1,unit:p.actualUnit||item.unit||"шт",hasPrice:!!p.hasPrice,total:p.total??null,pricePerBase:p.pricePerBase,priceBase:p.priceBase,priceBaseLabel:p.priceBaseLabel}];return p}
-function renderReceiptWorkspace(){const list=currentList(),root=$("expenseReportBody");if(!list)return;if(receiptViewMode==="current")renderEditableReceipt(list,root,null);else if(receiptViewMode==="history")renderReceiptHistory(list,root);else renderReceiptPeriodReport(list,root)}
+function receiptGetItems(){const list=currentList();if(!list)return [];if(receiptEditingTarget?.type==="receipt")return list.receipts.find(r=>r.id===receiptEditingTarget.id)?.items||[];return pendingReceiptItems(list)}
+function receiptBuildRows(items){
+ const rows=[];
+ items.forEach((item,itemIndex)=>{const p=receiptNormalizePurchase(item);p.lines.forEach((line,lineIndex)=>rows.push({item,itemIndex,line,lineIndex,name:item.name||"",itemId:item.itemId||item.id||null,shopId:p.shopId??item.shopId??null}))});
+ const counts=new Map(),seen=new Map();
+ rows.forEach(row=>{const key=(row.name||"").trim().toLocaleLowerCase()+"|"+String(row.line.unit||"шт").toLocaleLowerCase();counts.set(key,(counts.get(key)||0)+1)});
+ rows.forEach(row=>{const key=(row.name||"").trim().toLocaleLowerCase()+"|"+String(row.line.unit||"шт").toLocaleLowerCase();const n=(seen.get(key)||0)+1;seen.set(key,n);row.variantCount=counts.get(key)||1;row.variantNumber=n});
+ return rows;
+}
+function receiptSelectedShop(list,rows){
+ const ids=[...new Set(rows.map(r=>r.shopId||"").filter(Boolean))];
+ if(ids.length===1)return list.shops.find(s=>s.id===ids[0])?.name||"";
+ return "";
+}
+function renderReceiptWorkspace(){
+ const list=currentList(),root=$("expenseReportBody");if(!list)return;
+ if(receiptViewMode==="current"){receiptEditingTarget=receiptEditingTarget?.type==="receipt"?receiptEditingTarget:{type:"pending"};renderEditableReceipt(list,root,receiptEditingTarget.type==="receipt"?list.receipts.find(r=>r.id===receiptEditingTarget.id):null)}
+ else if(receiptViewMode==="history")renderReceiptHistory(list,root);
+ else renderReceiptPeriodReport(list,root);
+}
+function receiptBuildProductOptions(list){
+ const names=[...new Set([...list.todo,...list.done].map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ru"));
+ return '<datalist id="receiptProductCatalog">'+names.map(n=>'<option value="'+esc(n)+'"></option>').join("")+'</datalist>';
+}
 function renderEditableReceipt(list,root,receipt){
- const pending=!receipt,items=pending?pendingReceiptItems(list):receipt.items||[],total=items.reduce((s,item)=>s+(item.purchase?.hasPrice?Number(item.purchase.total)||0:0),0);
- let html='<div class="expenseEmpty">'+(pending?"Текущий чек":"Чек № "+(receipt.number||"—"))+(receipt?.createdAt?' · '+new Date(receipt.createdAt).toLocaleString():'')+'</div>';
- if(!items.length){root.innerHTML=html+'<div class="receiptNoData">Пока нет покупок.</div>';return}
- html+='<div class="receiptToolbar"><button class="secondary" onclick="saveReceiptWorkspace()">Сохранить изменения</button>'+(pending?'<button class="primary" onclick="createReceipt()">Сформировать чек</button>':'<button class="secondary" onclick="setReceiptView(\'history\')">К архиву</button>')+'</div>';
- items.forEach((item,ii)=>{const p=receiptNormalizePurchase(item),shopId=p.shopId??item.shopId??null;html+='<section class="receiptEditShop"><div class="receiptEditHead"><input data-item-name="'+ii+'" value="'+esc(item.name)+'"><select data-item-shop="'+ii+'"><option value="">Без магазина</option>'+list.shops.map(s=>'<option value="'+esc(s.id)+'" '+(s.id===shopId?'selected':'')+'>'+esc(s.name)+'</option>').join("")+'</select></div>';
- p.lines.forEach((line,li)=>{const unit=line.unit||item.unit||"шт",amount=Number(line.amount)||0,totalLine=line.hasPrice&&Number.isFinite(Number(line.total))?Number(line.total):"";html+='<div class="receiptEditLine"><label>Количество<input type="number" min="0.001" step="0.001" data-line-amount="'+ii+'-'+li+'" value="'+esc(amount)+'"></label><label>Единица<select data-line-unit="'+ii+'-'+li+'">'+purchaseUnitOptions().map(u=>'<option '+(u===unit?'selected':'')+'>'+u+'</option>').join("")+'</select></label><label>Сумма за это количество, ₽<input class="receiptLineTotalInput" type="number" min="0" step="0.01" placeholder="Не указана" data-line-total="'+ii+'-'+li+'" value="'+esc(totalLine)+'"></label><label>Вариант<input data-line-component="'+ii+'-'+li+'" value="'+esc(line.componentName||"")+'"></label><div class="receiptLineCalculated">'+(line.hasPrice?esc(formatMoney(line.total))+" · "+esc(formatMoney(line.pricePerBase))+" "+esc(line.priceBaseLabel||""):"Цена не указана")+'</div></div>'});html+='</section>'});
- html+='<div class="receiptGrand"><span>Итого</span><b>'+formatMoney(total)+'</b></div><div class="expenseEmpty">Введи сумму за указанное количество — приложение рассчитает цену за единицу и сохранит её в истории выбранного магазина.</div>';root.innerHTML=html;receiptEditingTarget=receipt?{type:"receipt",id:receipt.id}:{type:"pending"};
+ const pending=!receipt,items=pending?pendingReceiptItems(list):receipt.items||[],rows=receiptBuildRows(items);
+ const storedTotal=pending?Number(list.currentReceiptTotal)||0:Number(receipt.total)||0;
+ const known=rows.reduce((s,r)=>s+(r.line.hasPrice?Number(r.line.total)||0:0),0);
+ const totalValue=storedTotal>0?storedTotal:known;
+ const shopValue=receipt?.shopName||receiptSelectedShop(list,rows);
+ receiptEditContext={pending,receipt,items,rows,shopName:shopValue,total:totalValue};
+ receiptEditingTarget=receipt?{type:"receipt",id:receipt.id}:{type:"pending"};
+ let html='<div class="receiptPaper"><div class="receiptStoreHead"><input class="receiptStoreName" id="receiptStoreName" list="receiptShopCatalog" placeholder="Название магазина" value="'+esc(shopValue)+'"><div class="receiptPaperSub">'+(receipt?'ЧЕК № '+esc(receipt.number||"—")+' · ':'')+esc(new Date(receipt?.createdAt||Date.now()).toLocaleString())+'</div></div>'+receiptBuildProductOptions(list)+'<datalist id="receiptShopCatalog">'+list.shops.map(s=>'<option value="'+esc(s.name)+'"></option>').join("")+'</datalist><div class="receiptDash"></div>';
+ if(!rows.length)html+='<div class="receiptNoData">Пока нет покупок.</div>';
+ rows.forEach((row,index)=>{
+  const line=row.line,unit=line.unit||"шт",qty=Number(line.amount)||1,amount=line.hasPrice&&Number(line.total)>=0?Number(line.total):null;
+  const unitPrice=amount!==null&&qty>0?amount/qty:(line.estimated&&Number(line.pricePerBase)>0?Number(line.pricePerBase):"");
+  const variant=row.variantCount>1&&row.variantNumber>1?'<span class="receiptVariant">Вариант '+row.variantNumber+'</span>':"";
+  html+='<div class="receiptProduct" data-receipt-row="'+index+'"><div class="receiptProductNameRow"><input class="receiptProductName" list="receiptProductCatalog" data-r-name="'+index+'" value="'+esc(row.name)+'" placeholder="Название товара">'+variant+'<button class="receiptRemoveLine" type="button" title="Удалить позицию" onclick="removeReceiptLine('+index+')">×</button></div><div class="receiptProductDetails"><div class="receiptQtyControls"><button type="button" onclick="adjustReceiptQty('+index+',-1)">−</button><input type="number" min="0.001" step="0.1" inputmode="decimal" data-r-qty="'+index+'" value="'+esc(qty)+'"><button type="button" onclick="adjustReceiptQty('+index+',1)">+</button><select data-r-unit="'+index+'">'+purchaseUnitOptions().map(u=>'<option value="'+u+'" '+(u===unit?'selected':'')+'>'+u+'</option>').join("")+'</select></div><label class="receiptPriceField">Цена за 1 '+esc(unit)+'<input type="number" min="0" step="0.01" inputmode="decimal" data-r-price="'+index+'" value="'+esc(unitPrice)+'" placeholder="—"></label><label class="receiptSumField">Сумма, ₽<input type="number" min="0" step="0.01" inputmode="decimal" data-r-total="'+index+'" value="'+(amount===null?"":esc(amount))+'" placeholder="—"></label></div><div class="receiptEstimateLabel" data-r-estimate="'+index+'">'+(line.estimated?'<span>Предполагаемая цена</span>':"")+'</div></div>';
+ });
+ const canEstimate=rows.some(r=>!r.line.hasPrice);
+ html+='<div class="receiptDash"></div><div class="receiptTotalEdit"><span>ИТОГО</span><input id="receiptGrandTotal" type="number" min="0" step="0.01" inputmode="decimal" value="'+(totalValue>0?esc(totalValue):"")+'" '+(canEstimate?'':'disabled')+' placeholder="0,00 ₽"></div><div id="receiptEstimateSummary" class="receiptEstimateSummary"></div><div class="receiptPaperActions"><button class="secondary" onclick="saveReceiptWorkspace()">Сохранить</button>'+(pending?'<button class="primary" onclick="createReceipt()">Сформировать чек</button>':'<button class="secondary" onclick="setReceiptView(\'history\')">К архиву</button><button class="dangerReceipt" onclick="deleteReceipt(\''+esc(receipt.id)+'\')">Удалить чек</button>')+'</div></div>';
+ root.innerHTML=html;
+ receiptAttachLiveHandlers();
+}
+function receiptReadDomRows(){
+ const root=$("expenseReportBody"),ctx=receiptEditContext;if(!ctx)return [];
+ return ctx.rows.map((row,index)=>({row,index,name:root.querySelector('[data-r-name="'+index+'"]')?.value?.trim()||row.name,qty:parseDecimal(root.querySelector('[data-r-qty="'+index+'"]')?.value),unit:root.querySelector('[data-r-unit="'+index+'"]')?.value||row.line.unit||"шт",priceRaw:String(root.querySelector('[data-r-price="'+index+'"]')?.value??"").trim(),totalRaw:String(root.querySelector('[data-r-total="'+index+'"]')?.value??"").trim()})).filter(x=>!root.querySelector('[data-receipt-row="'+x.index+'"]')?.classList.contains("receipt-row-removed"));
+}
+function receiptAttachLiveHandlers(){
+ const root=$("expenseReportBody"),ctx=receiptEditContext;if(!ctx)return;
+ const sync=(changed,index)=>{
+  const qtyEl=root.querySelector('[data-r-qty="'+index+'"]'),priceEl=root.querySelector('[data-r-price="'+index+'"]'),totalEl=root.querySelector('[data-r-total="'+index+'"]');
+  const q=Math.max(0,parseDecimal(qtyEl?.value)),price=priceEl?.value===""?null:parseDecimal(priceEl?.value),sum=totalEl?.value===""?null:parseDecimal(totalEl?.value);
+  if(changed==="price"&&price!==null&&qtyEl?.value!=="")totalEl.value=(q*price).toFixed(2);
+  if(changed==="total"&&sum!==null&&q>0)priceEl.value=(sum/q).toFixed(2);
+  if(changed==="qty"&&price!==null)totalEl.value=(q*price).toFixed(2);
+  if(changed==="unit"&&sum!==null&&q>0)priceEl.value=(sum/q).toFixed(2);
+  refreshReceiptEstimatePreview();
+ };
+ ctx.rows.forEach((row,i)=>{
+  ["price","total","qty","unit"].forEach(field=>{const el=root.querySelector('[data-r-'+field+'="'+i+'"]');el?.addEventListener("input",()=>sync(field,i));el?.addEventListener("change",()=>sync(field,i))});
+  const name=root.querySelector('[data-r-name="'+i+'"]');name?.addEventListener("change",()=>{const v=name.value.trim();if(v)row.name=v;refreshReceiptVariantBadges()});
+ });
+ $("receiptGrandTotal")?.addEventListener("input",refreshReceiptEstimatePreview);
+ refreshReceiptEstimatePreview();
+}
+function refreshReceiptVariantBadges(){
+ const root=$("expenseReportBody"),rows=receiptReadDomRows(),counts=new Map(),seen=new Map();
+ rows.forEach(x=>{const k=x.name.toLocaleLowerCase()+"|"+x.unit.toLocaleLowerCase();counts.set(k,(counts.get(k)||0)+1)});
+ rows.forEach(x=>{const k=x.name.toLocaleLowerCase()+"|"+x.unit.toLocaleLowerCase(),n=(seen.get(k)||0)+1;seen.set(k,n);const host=root.querySelector('[data-receipt-row="'+x.index+'"] .receiptVariant');if(counts.get(k)>1){const badge=host||document.createElement("span");badge.className="receiptVariant";badge.textContent="Вариант "+n;if(!host)root.querySelector('[data-receipt-row="'+x.index+'"] .receiptProductNameRow')?.insertBefore(badge,root.querySelector('[data-receipt-row="'+x.index+'"] .receiptRemoveLine'))}else host?.remove()});
+}
+function refreshReceiptEstimatePreview(){
+ const root=$("expenseReportBody"),rows=receiptReadDomRows(),targetRaw=String($("receiptGrandTotal")?.value??"").trim(),target=targetRaw===""?null:parseDecimal(targetRaw);
+ let known=0,unknown=[];
+ rows.forEach(x=>{if(x.totalRaw!=="")known+=Math.max(0,parseDecimal(x.totalRaw));else unknown.push(x)});
+ const remaining=target===null?0:Math.max(0,Math.round((target-known)*100)/100),per=unknown.length?Math.floor(remaining/unknown.length*100)/100:0;
+ let distributed=0;
+ unknown.forEach((x,i)=>{const estimate=i===unknown.length-1?Math.round((remaining-distributed)*100)/100:per;distributed+=estimate;const label=root.querySelector('[data-r-estimate="'+x.index+'"]');if(label)label.innerHTML=target!==null&&remaining>0?'<span>≈ '+formatMoney(estimate)+' · предполагаемая цена</span>':""});
+ const summary=$("receiptEstimateSummary");
+ if(summary){if(unknown.length&&target!==null){summary.textContent=remaining>0?"Остаток "+formatMoney(remaining)+" распределён поровну между "+unknown.length+" позициями.":"Общая сумма меньше уже указанных цен.";summary.style.display="block"}else{summary.textContent="";summary.style.display="none"}}
+}
+function adjustReceiptQty(index,delta){
+ const input=$("expenseReportBody").querySelector('[data-r-qty="'+index+'"]');if(!input)return;let n=parseDecimal(input.value)||1;n=Math.max(.5,n+(delta>0?(n<1?.5:1):-(n>1?1:.5)));input.value=String(Math.round(n*10)/10);input.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function removeReceiptLine(index){
+ const row=$("expenseReportBody").querySelector('[data-receipt-row="'+index+'"]');if(!row)return;
+ row.classList.add("receipt-row-removed");row.style.display="none";refreshReceiptVariantBadges();refreshReceiptEstimatePreview();
+}
+function receiptApplyEdits(){
+ const list=currentList(),ctx=receiptEditContext;if(!list||!ctx)return false;
+ const root=$("expenseReportBody"),rows=receiptReadDomRows(),shopName=String($("receiptStoreName")?.value||"").trim(),targetRaw=String($("receiptGrandTotal")?.value??"").trim(),target=targetRaw===""?null:Math.max(0,parseDecimal(targetRaw)),now=new Date().toISOString();
+ let shop=list.shops.find(s=>s.name.trim().toLocaleLowerCase()===shopName.toLocaleLowerCase())||null;
+ if(shopName&&!shop){shop={id:uid(),name:shopName,order:list.shops.length};list.shops.push(shop)}
+ const shopId=shop?.id||null;
+ const grouped=new Map();
+ rows.forEach(x=>{const p=x.row.item.purchase||(x.row.item.purchase={});if(!grouped.has(x.row.item))grouped.set(x.row.item,{p,lines:[]});
+  const line=x.row.line,qty=x.qty>0?x.qty:(Number(line.amount)||1),unit=x.unit,price=x.priceRaw===""?null:Math.max(0,parseDecimal(x.priceRaw)),sum=x.totalRaw===""?null:Math.max(0,parseDecimal(x.totalRaw));
+  let finalSum=sum,estimated=false;
+  if(finalSum===null&&target!==null){const known=rows.filter(z=>z.totalRaw!=="").reduce((s,z)=>s+Math.max(0,parseDecimal(z.totalRaw)),0),missing=rows.filter(z=>z.totalRaw===""),remaining=Math.max(0,Math.round((target-known)*100)/100),pos=missing.findIndex(z=>z.index===x.index),base=Math.floor(remaining/missing.length*100)/100,distributed=base*Math.max(0,pos);finalSum=pos===missing.length-1?Math.round((remaining-distributed)*100)/100:base;estimated=finalSum>0}
+  const finalPrice=finalSum!==null&&qty>0?finalSum/qty:price;
+  const hasPrice=finalPrice!==null&&finalPrice>=0&&qty>0&&((sum!==null)||estimated||price!==null);
+  const base=receiptUnitBase(unit),factor=receiptUnitFactor(unit);
+  const saved={...line,amount:qty,unit,hasPrice,total:hasPrice?Math.round((finalSum!==null?finalSum:qty*finalPrice)*100)/100:null,pricePerBase:hasPrice?finalPrice*base/factor:null,priceBase:base,priceBaseLabel:receiptBaseLabel(unit),estimated:hasPrice&&estimated,componentName:line.componentName||""};
+  if(hasPrice){const productName=x.name||x.row.item.name;receiptHistorySave(list,productName,shopId,saved,now)}
+  grouped.get(x.row.item).lines.push({saved,name:x.name,row:x.row});
+ });
+ // Update product names and rebuild line arrays without touching unrelated receipts.
+ grouped.forEach((group,item)=>{
+  const active=group.lines;if(!active.length)return;
+  const names=[...new Set(active.map(x=>x.name).filter(Boolean))],newName=names[0]||item.name;
+  const sourceId=item.itemId||item.id,source=[...list.todo,...list.done].find(x=>x.id===sourceId);
+  const catalogMatch=[...list.todo,...list.done].find(x=>x.name.trim().toLocaleLowerCase()===newName.trim().toLocaleLowerCase());
+  if(source&&newName&&newName!==item.name&&!catalogMatch){source.name=newName;item.name=newName}
+  else if(catalogMatch){item.itemId=catalogMatch.id;item.name=catalogMatch.name}
+  else if(newName)item.name=newName;
+  const p=group.p;p.lines=active.map(x=>x.saved);p.shopId=shopId;p.hasPrice=p.lines.some(x=>x.hasPrice);p.total=p.lines.filter(x=>x.hasPrice).reduce((s,x)=>s+(Number(x.total)||0),0);p.total=p.hasPrice?Math.round(p.total*100)/100:null;p.actualAmount=p.lines.reduce((s,x)=>s+(Number(x.amount)||0),0);p.actualUnit=p.lines.length===1?p.lines[0].unit:p.lines.map(x=>x.unit).join(" / ");
+  item.shopId=shopId;
+ });
+ // Drop purchase groups with all their lines removed.
+ ctx.items.splice(0,ctx.items.length,...Array.from(grouped.entries()).filter(([item,g])=>g.lines.length).map(([item])=>item));
+ const actualTotal=rows.reduce((s,x)=>s+(x.totalRaw!==""?Math.max(0,parseDecimal(x.totalRaw)):0),0);
+ if(ctx.pending){list.currentReceiptTotal=target!==null?target:actualTotal}
+ else if(ctx.receipt){ctx.receipt.shopName=shopName;ctx.receipt.shopId=shopId;ctx.receipt.total=target!==null?target:actualTotal;ctx.receipt.editedAt=now}
+ if(ctx.pending){ctx.shopName=shopName;ctx.total=target!==null?target:actualTotal}
+ saveData();return true;
 }
 function saveReceiptWorkspace(){
- const list=currentList(),target=receiptEditingTarget;if(!list||!target)return;const items=target.type==="pending"?pendingReceiptItems(list):list.receipts.find(r=>r.id===target.id)?.items;if(!items)return;const root=$("expenseReportBody"),now=new Date().toISOString();
- items.forEach((item,ii)=>{const name=(root.querySelector('[data-item-name="'+ii+'"]')?.value||item.name).trim()||item.name,shopId=root.querySelector('[data-item-shop="'+ii+'"]')?.value||null;item.name=name;item.shopId=shopId;const p=receiptNormalizePurchase(item);p.shopId=shopId;
- p.lines.forEach((line,li)=>{const amount=parseDecimal(root.querySelector('[data-line-amount="'+ii+'-'+li+'"]')?.value),unit=root.querySelector('[data-line-unit="'+ii+'-'+li+'"]')?.value||line.unit||"шт",raw=String(root.querySelector('[data-line-total="'+ii+'-'+li+'"]')?.value??"").trim(),sum=raw===""?null:parseDecimal(raw);line.amount=amount>0?amount:line.amount;line.unit=unit;line.componentName=(root.querySelector('[data-line-component="'+ii+'-'+li+'"]')?.value||"").trim();
- if(sum!==null&&sum>=0){const base=receiptUnitBase(unit),canonical=line.amount*receiptUnitFactor(unit);line.hasPrice=canonical>0;line.total=line.hasPrice?sum:null;line.priceBase=base;line.pricePerBase=line.hasPrice?sum*base/canonical:0;line.priceBaseLabel=receiptBaseLabel(unit);if(line.hasPrice){const sourceId=item.itemId||item.id,sourceItem=[...list.todo,...list.done].find(x=>x.id===sourceId);receiptHistorySave(list,sourceItem?.name||name,shopId,line,now)}}else{line.hasPrice=false;line.total=null;line.pricePerBase=null;line.priceBase=receiptUnitBase(unit);line.priceBaseLabel=receiptBaseLabel(unit)}});
- const priced=p.lines.filter(x=>x.hasPrice);p.hasPrice=priced.length>0;p.total=priced.length?Math.round(priced.reduce((s,x)=>s+(Number(x.total)||0),0)*100)/100:null;if(p.lines.length===1){const x=p.lines[0];p.actualAmount=x.amount;p.actualUnit=x.unit;item.amount=x.amount;item.unit=x.unit;Object.assign(p,{pricePerBase:x.pricePerBase,priceBase:x.priceBase,priceBaseLabel:x.priceBaseLabel})}else{p.actualAmount=p.lines.reduce((s,x)=>s+(Number(x.amount)||0),0);p.actualUnit=p.lines.map(x=>x.unit).join(" / ")}});
- if(target.type==="receipt"){const r=list.receipts.find(x=>x.id===target.id);if(r)r.editedAt=now}saveData();render();renderReceiptWorkspace();
+ if(!receiptApplyEdits())return;
+ const list=currentList();render();if(receiptEditingTarget?.type==="receipt"){const r=list.receipts.find(x=>x.id===receiptEditingTarget.id);renderEditableReceipt(list,$("expenseReportBody"),r)}else renderEditableReceipt(list,$("expenseReportBody"),null);
 }
-function renderReceiptHistory(list,root){const receipts=(list.receipts||[]).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));if(!receipts.length){root.innerHTML='<div class="receiptNoData">Сформированных чеков пока нет.</div>';return}root.innerHTML=receipts.map(r=>{const sum=(r.items||[]).reduce((s,x)=>s+(x.purchase?.hasPrice?Number(x.purchase.total)||0:0),0);return '<div class="receiptHistoryRow" onclick="openSavedReceipt(\''+esc(r.id)+'\')"><span><b>Чек № '+esc(r.number||"—")+'</b><small>'+esc(new Date(r.createdAt).toLocaleString())+' · '+(r.items||[]).length+' позиций</small></span><b>'+esc(formatMoney(sum))+' ›</b></div>'}).join("")}
+function renderReceiptHistory(list,root){
+ const receipts=(list.receipts||[]).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+ if(!receipts.length){root.innerHTML='<div class="receiptNoData">Сформированных чеков пока нет.</div>';return}
+ root.innerHTML=receipts.map(r=>{const sum=Number(r.total)||((r.items||[]).reduce((s,x)=>s+(x.purchase?.total||0),0));return '<div class="receiptHistoryRow" onclick="openSavedReceipt(\''+esc(r.id)+'\')"><span><b>'+esc(r.shopName||"Магазин")+' · чек № '+esc(r.number||"—")+'</b><small>'+esc(new Date(r.createdAt).toLocaleString())+' · '+(r.items||[]).length+' позиций</small></span><b>'+esc(formatMoney(sum))+' ›</b></div>'}).join("");
+}
 function openSavedReceipt(id){const list=currentList(),r=list?.receipts.find(x=>x.id===id);if(!r)return;receiptViewMode="current";["current","history","reports"].forEach(x=>$("receiptTab"+x[0].toUpperCase()+x.slice(1))?.classList.toggle("active",x==="current"));renderEditableReceipt(list,$("expenseReportBody"),r)}
-function renderReceiptPeriodReport(list,root){const d=new Date(),start=new Date(d.getFullYear(),d.getMonth(),1),end=new Date(d.getFullYear(),d.getMonth()+1,0),from=receiptReportRange?.from||start.toISOString().slice(0,10),to=receiptReportRange?.to||end.toISOString().slice(0,10),receipts=(list.receipts||[]).filter(r=>{const x=String(r.createdAt||"").slice(0,10);return x>=from&&x<=to}),sum=receipts.reduce((s,r)=>s+(r.items||[]).reduce((v,x)=>v+(x.purchase?.hasPrice?Number(x.purchase.total)||0:0),0),0),shops=new Map();receipts.forEach(r=>(r.items||[]).forEach(x=>{const key=shopName(list,x.purchase?.shopId??x.shopId??null);shops.set(key,(shops.get(key)||0)+(x.purchase?.hasPrice?Number(x.purchase.total)||0:0))}));root.innerHTML='<div class="receiptReportFilters"><label>С даты<input id="receiptReportFrom" type="date" value="'+from+'"></label><label>По дату<input id="receiptReportTo" type="date" value="'+to+'"></label></div><div class="receiptToolbar"><button class="primary" onclick="applyReceiptReportRange()">Показать</button><button class="secondary" onclick="setReceiptPreset(\'day\')">День</button><button class="secondary" onclick="setReceiptPreset(\'week\')">Неделя</button><button class="secondary" onclick="setReceiptPreset(\'month\')">Месяц</button><button class="secondary" onclick="setReceiptPreset(\'year\')">Год</button></div><div class="receiptReportSummary"><span>Расходы за период<br><small>'+from+' — '+to+' · '+receipts.length+' чеков</small></span><b>'+formatMoney(sum)+'</b></div>'+([...shops.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>'<div class="receiptReportStore"><span>🏪 '+esc(n)+'</span><b>'+formatMoney(v)+'</b></div>').join("")||'<div class="receiptNoData">Чеков за период нет.</div>')}
+function deleteReceipt(id){
+ const list=currentList(),r=list?.receipts.find(x=>x.id===id);if(!r)return;
+ if(!confirm("Удалить чек № "+(r.number||"")+"? Это действие нельзя отменить."))return;
+ list.receipts=list.receipts.filter(x=>x.id!==id);saveData();receiptViewMode="history";setReceiptView("history");
+}
+function renderReceiptPeriodReport(list,root){
+ const d=new Date(),start=new Date(d.getFullYear(),d.getMonth(),1),end=d,from=receiptReportRange?.from||start.toISOString().slice(0,10),to=receiptReportRange?.to||end.toISOString().slice(0,10),receipts=(list.receipts||[]).filter(r=>{const x=String(r.createdAt||"").slice(0,10);return x>=from&&x<=to}),sum=receipts.reduce((s,r)=>s+(Number(r.total)||((r.items||[]).reduce((v,x)=>v+(x.purchase?.total||0),0))),0),shops=new Map();
+ receipts.forEach(r=>{const key=r.shopName||shopName(list,r.shopId||null)||"Без магазина";shops.set(key,(shops.get(key)||0)+(Number(r.total)||0))});
+ root.innerHTML='<div class="receiptReportFilters"><label>С даты<input id="receiptReportFrom" type="date" value="'+from+'"></label><label>По дату<input id="receiptReportTo" type="date" value="'+to+'"></label></div><div class="receiptToolbar"><button class="primary" onclick="applyReceiptReportRange()">Показать</button><button class="secondary" onclick="setReceiptPreset(\'day\')">День</button><button class="secondary" onclick="setReceiptPreset(\'week\')">Неделя</button><button class="secondary" onclick="setReceiptPreset(\'month\')">Месяц</button><button class="secondary" onclick="setReceiptPreset(\'year\')">Год</button></div><div class="receiptReportSummary"><span>Расходы за период<br><small>'+from+' — '+to+' · '+receipts.length+' чеков</small></span><b>'+formatMoney(sum)+'</b></div>'+([...shops.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>'<div class="receiptReportStore"><span>🏪 '+esc(n)+'</span><b>'+formatMoney(v)+'</b></div>').join("")||'<div class="receiptNoData">Чеков за период нет.</div>');
+}
 function applyReceiptReportRange(){const from=$("receiptReportFrom").value,to=$("receiptReportTo").value;if(!from||!to||from>to){alert("Проверь даты периода.");return}receiptReportRange={from,to};renderReceiptWorkspace()}
 function setReceiptPreset(p){const d=new Date(),s=new Date(d);if(p==="day")s.setHours(0,0,0,0);if(p==="week")s.setDate(d.getDate()-(d.getDay()+6)%7);if(p==="month")s.setDate(1);if(p==="year")s.setMonth(0,1);receiptReportRange={from:s.toISOString().slice(0,10),to:d.toISOString().slice(0,10)};renderReceiptWorkspace()}
-function createReceipt(){const list=currentList();if(!list||!list.costEnabled)return;const covered=pendingReceiptItems(list);if(!covered.length){alert("В текущем списке пока нет новых покупок для чека.");return}if(!Array.isArray(list.receipts))list.receipts=[];const r={id:uid(),number:list.receipts.length+1,createdAt:new Date().toISOString(),items:aggregateReceiptItems(covered)};list.receipts.push(r);list.currentPurchases=[];list.counterPurchasedIds=[];list.counterTotal=list.todo.length;saveData();render();receiptEnsureTabs();receiptViewMode="current";renderEditableReceipt(list,$("expenseReportBody"),r);$("expenseReportModal").style.display="flex"}
+function createReceipt(){
+ const list=currentList();if(!list||!list.costEnabled)return;const covered=pendingReceiptItems(list);
+ if(!covered.length){alert("В текущем списке пока нет новых покупок для чека.");return}
+ receiptApplyEdits();
+ const r={id:uid(),number:(list.receipts||[]).length+1,createdAt:new Date().toISOString(),shopName:$("receiptStoreName")?.value?.trim()||"",shopId:receiptEditContext?.receipt?.shopId||null,total:Number(list.currentReceiptTotal)||0,items:aggregateReceiptItems(covered)};
+ // Preserve any manually edited line totals, names, and estimated flags in the snapshot.
+ if(!Array.isArray(list.receipts))list.receipts=[];list.receipts.push(r);list.currentPurchases=[];list.currentReceiptTotal=0;list.counterPurchasedIds=[];list.counterTotal=list.todo.length;
+ saveData();render();receiptEnsureTabs();receiptViewMode="current";renderEditableReceipt(list,$("expenseReportBody"),r);$("expenseReportModal").style.display="flex";
+}
