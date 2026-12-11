@@ -1,58 +1,58 @@
 {
-  "version": "1.10.16",
+  "version": "1.10.17",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Чек переделан под кассовый формат: редактирование магазина, товаров, количества, единиц, цены и суммы; расчёт предполагаемых цен; удаление чеков.",
+  "releaseNotes": "Исправлен пересчёт итога чека при изменении цен; удаление цены позволяет указать общий итог и распределить примерные цены.",
   "files": {
     "index.html": {
-      "sha256": "ec3667dd4a18d80a258dc9171651cfd5509af67a60e4ebbb87ed88719c02b50e",
+      "sha256": "8c43acfe8c9c8f5447982843b28a3bfe434e591a8a67d275d34517746189e4b3",
       "size": 38484
     },
     "Sortable.min.js": {
-      "sha256": "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
+      "sha256": "e44c4b15c3d80e7a9c345effccfd88cad7e67b83857032615f97b4296251a848",
       "size": 44136
     },
     "js/purchases.js": {
-      "sha256": "00d724f4a58f96b670e1a6a71540eb5b5d6c70356cb7d057d5c9bf25bcb65f03",
+      "sha256": "01c5237d7794653749675e8f7e921960d687412257d37c8d3c12e29f92a8330f",
       "size": 3519
     },
     "sw.js": {
-      "sha256": "3bf325d01525b524ddad8270510ff6204be416c1cc0b6aec44f8d4d2881ae801",
+      "sha256": "d5e57b7858eca357bb6b5fb01a0630860fb88f50064584d15f15332bfcf3181f",
       "size": 2319
     },
     "js/app-core.js": {
-      "sha256": "1319ddcdff437f4ba5e905ab89ab80db616510cbf70541087d893fd558d00b9f",
+      "sha256": "b2a49d880a8e55620d9e2ffdca9cc34c251b4c48071aea27f37920ab7d070034",
       "size": 5177
     },
     "js/app-render.js": {
-      "sha256": "6a41642787510eb1ea813a5f09b92655e46ed1c9af8a37f38260cdee71aa1b0a",
+      "sha256": "8eeb875f4e01f2ca55a008364a01ec23f127cecb6bbb44a52241ffda3316d6a5",
       "size": 8438
     },
     "js/app-sync.js": {
-      "sha256": "2ab7bf5c6c8b67cf68e1bc18a08c47628b63cafdbcee16f10f2fbbdd9c4365cf",
+      "sha256": "b75093d9187444854d4b73837ad18d86747716c333c500c3b78a3505e5bc3e44",
       "size": 3060
     },
     "js/app-lists.js": {
-      "sha256": "6ef5a42df63187b4acaca233a51a190e661d9b10652a05b1e13e5e62a261eb6d",
+      "sha256": "942615cba71c6ee2150f33bf3c612e02eb84fed7055e2c56c9d51a9a34e20e7a",
       "size": 6920
     },
     "js/app-items.js": {
-      "sha256": "2c2bbc03f15f28530e483ef2a90d696044820552b649f63fc801922b1620a60c",
+      "sha256": "047020c842ef9eaf63651279c5dac31edcde61f93f822749f430376cd80fc1ca",
       "size": 5095
     },
     "js/app-purchase.js": {
-      "sha256": "9aff7a6e89f683e084f445a3bb1811d84e1b201c513dc6a7f70e59855a92e3be",
+      "sha256": "c09abe3de97372f1a836359a6636d46be228c00c9019d82d3876b43c0baf2b32",
       "size": 12008
     },
     "js/app-receipts.js": {
-      "sha256": "d8be3fe767026651872105ff2cfefcd95eb64b72d74ff66f8d5d1a2425a384d1",
-      "size": 32829
+      "sha256": "fb4342dd9470003c53c358fdc39800cd63a9927223c1356aaf4ec483c854c2cb",
+      "size": 33270
     },
     "js/app-navigation.js": {
-      "sha256": "412dcdbfd743520ea8c87cbd1ecbe086451c913b2d92cdf83d91bf208456d1b8",
+      "sha256": "14b7bc2b496dde136dc148c755a831e20b40801de51dce6c828ee4f862940db7",
       "size": 4234
     },
     "js/app-bootstrap.js": {
-      "sha256": "0548eb8ed3b678d2ee82103c710436a5160760089222aa49a1e586342dc6fa12",
+      "sha256": "1f7dcc47a460ed6d2a8e402f8aa951db2226533ac239a844f7834b71d0b804cc",
       "size": 679
     }
   }
