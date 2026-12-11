@@ -280,10 +280,11 @@ function saveReceiptWorkspace(){
  if(!receiptApplyEdits())return;
  const list=currentList();render();if(receiptEditingTarget?.type==="receipt"){const r=list.receipts.find(x=>x.id===receiptEditingTarget.id);renderEditableReceipt(list,$("expenseReportBody"),r)}else renderEditableReceipt(list,$("expenseReportBody"),null);
 }
+function receiptStoredTotal(r){return r.total!==undefined&&r.total!==null?Number(r.total)||0:(r.items||[]).reduce((sum,x)=>sum+(Number(x.purchase?.total)||0),0)}
 function renderReceiptHistory(list,root){
  const receipts=(list.receipts||[]).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
  if(!receipts.length){root.innerHTML='<div class="receiptNoData">Сформированных чеков пока нет.</div>';return}
- root.innerHTML=receipts.map(r=>{const sum=Number(r.total)||((r.items||[]).reduce((s,x)=>s+(x.purchase?.total||0),0));return '<div class="receiptHistoryRow" onclick="openSavedReceipt(\''+esc(r.id)+'\')"><span><b>'+esc(r.shopName||"Магазин")+' · чек № '+esc(r.number||"—")+'</b><small>'+esc(new Date(r.createdAt).toLocaleString())+' · '+(r.items||[]).length+' позиций</small></span><b>'+esc(formatMoney(sum))+' ›</b></div>'}).join("");
+ root.innerHTML=receipts.map(r=>{const sum=receiptStoredTotal(r);return '<div class="receiptHistoryRow" onclick="openSavedReceipt(\''+esc(r.id)+'\')"><span><b>'+esc(r.shopName||"Магазин")+' · чек № '+esc(r.number||"—")+'</b><small>'+esc(new Date(r.createdAt).toLocaleString())+' · '+(r.items||[]).length+' позиций</small></span><b>'+esc(formatMoney(sum))+' ›</b></div>'}).join("");
 }
 function openSavedReceipt(id){const list=currentList(),r=list?.receipts.find(x=>x.id===id);if(!r)return;receiptViewMode="current";["current","history","reports"].forEach(x=>$("receiptTab"+x[0].toUpperCase()+x.slice(1))?.classList.toggle("active",x==="current"));renderEditableReceipt(list,$("expenseReportBody"),r)}
 function deleteReceipt(id){
@@ -292,8 +293,8 @@ function deleteReceipt(id){
  list.receipts=list.receipts.filter(x=>x.id!==id);saveData();receiptViewMode="history";setReceiptView("history");
 }
 function renderReceiptPeriodReport(list,root){
- const d=new Date(),start=new Date(d.getFullYear(),d.getMonth(),1),end=d,from=receiptReportRange?.from||start.toISOString().slice(0,10),to=receiptReportRange?.to||end.toISOString().slice(0,10),receipts=(list.receipts||[]).filter(r=>{const x=String(r.createdAt||"").slice(0,10);return x>=from&&x<=to}),sum=receipts.reduce((s,r)=>s+(Number(r.total)||((r.items||[]).reduce((v,x)=>v+(x.purchase?.total||0),0))),0),shops=new Map();
- receipts.forEach(r=>{const key=r.shopName||shopName(list,r.shopId||null)||"Без магазина";shops.set(key,(shops.get(key)||0)+(Number(r.total)||0))});
+ const d=new Date(),start=new Date(d.getFullYear(),d.getMonth(),1),end=d,from=receiptReportRange?.from||start.toISOString().slice(0,10),to=receiptReportRange?.to||end.toISOString().slice(0,10),receipts=(list.receipts||[]).filter(r=>{const x=String(r.createdAt||"").slice(0,10);return x>=from&&x<=to}),sum=receipts.reduce((s,r)=>s+receiptStoredTotal(r),0),shops=new Map();
+ receipts.forEach(r=>{const key=r.shopName||shopName(list,r.shopId||null)||"Без магазина";shops.set(key,(shops.get(key)||0)+receiptStoredTotal(r))});
  root.innerHTML='<div class="receiptReportFilters"><label>С даты<input id="receiptReportFrom" type="date" value="'+from+'"></label><label>По дату<input id="receiptReportTo" type="date" value="'+to+'"></label></div><div class="receiptToolbar"><button class="primary" onclick="applyReceiptReportRange()">Показать</button><button class="secondary" onclick="setReceiptPreset(\'day\')">День</button><button class="secondary" onclick="setReceiptPreset(\'week\')">Неделя</button><button class="secondary" onclick="setReceiptPreset(\'month\')">Месяц</button><button class="secondary" onclick="setReceiptPreset(\'year\')">Год</button></div><div class="receiptReportSummary"><span>Расходы за период<br><small>'+from+' — '+to+' · '+receipts.length+' чеков</small></span><b>'+formatMoney(sum)+'</b></div>'+([...shops.entries()].sort((a,b)=>b[1]-a[1]).map(([n,v])=>'<div class="receiptReportStore"><span>🏪 '+esc(n)+'</span><b>'+formatMoney(v)+'</b></div>').join("")||'<div class="receiptNoData">Чеков за период нет.</div>');
 }
 function applyReceiptReportRange(){const from=$("receiptReportFrom").value,to=$("receiptReportTo").value;if(!from||!to||from>to){alert("Проверь даты периода.");return}receiptReportRange={from,to};renderReceiptWorkspace()}
