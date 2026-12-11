@@ -33,7 +33,10 @@ function movePurchaseItem(id,status,purchase){
   // Повторное добавление товара из «Куплено» — новая запланированная покупка.
   if(Number.isFinite(list.counterTotal))list.counterTotal++;
  }
- to.unshift(item);saveData();render();
+ to.unshift(item);
+ if(status==="todo"){$("searchInput").value="";$("clearSearch").classList.remove("visible")}
+ saveData();render();
+ if(status==="todo")requestAnimationFrame(()=>$("searchInput").focus());
  requestAnimationFrame(()=>{
   let restored=null;
   if(anchorId)restored=Array.from(sourceRoot.querySelectorAll("li[data-id]")).find(row=>row.dataset.id===anchorId);
