@@ -264,6 +264,16 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
 .receiptReportSummary b{font-size:22px;color:#9bd2ff}
 @media(max-width:370px){.receiptPaper{padding:14px 9px}.receiptProductDetails{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.9fr);gap:4px}.receiptQtyControls input{width:34px}.receiptQtyControls select{width:42px}.receiptQtyControls button{width:22px}.receiptPriceField input,.receiptSumField input{font-size:11px!important}}
 
+
+/* Searchable pickers in editable receipt */
+.receiptPickerWrap{position:relative;flex:1;min-width:0}
+.receiptPickerMenu{display:none;position:absolute;top:calc(100% + 3px);left:0;right:0;z-index:30;max-height:220px;overflow-y:auto;background:#fffdf7;border:1px solid #aaa395;border-radius:7px;box-shadow:0 8px 18px #0004;padding:4px}
+.receiptPickerOption{display:block;width:100%;text-align:left;background:transparent!important;border:0!important;border-radius:5px!important;color:#20242a!important;padding:9px 8px!important;font:600 13px Arial,sans-serif!important}
+.receiptPickerOption:active,.receiptPickerOption:focus{background:#e4edf5!important}
+.receiptPickerEmpty{padding:10px 7px;color:#777;font:12px Arial,sans-serif}
+.receiptShopPicker{width:100%}
+.receiptProductPicker .receiptProductName{width:100%}
+
 </style>
 <script src="./Sortable.min.js"></script>
 </head>
