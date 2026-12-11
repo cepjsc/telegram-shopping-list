@@ -216,6 +216,54 @@ body.sorting-items .sortable-chosen{transition:none!important;animation:none!imp
 .tab{flex-shrink:0}
 #pageSwipe{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 
+
+/* Editable receipt paper 1.10.16 */
+.expenseReportContent{width:min(440px,100%);max-height:90vh;gap:10px}
+#expenseReportBody{min-width:0}
+.expenseTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:-20px;z-index:2;padding:4px 0 10px;background:linear-gradient(155deg,#1b2939,#111b28 78%)}
+.expenseTabs button{padding:9px 5px!important;font-size:12px!important;background:#1a2a3c;border:1px solid #35495e!important;color:#a9bfd5!important}
+.expenseTabs button.active{background:linear-gradient(135deg,#376f9f,#284f75);color:#fff!important;border-color:#65a8dc!important}
+.receiptPaper{background:#f5f2e9;color:#20242a;border-radius:8px;padding:17px 13px 13px;box-shadow:0 7px 22px #0005;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.receiptStoreHead{text-align:center;padding:0 0 12px}
+.receiptStoreName{display:block;width:100%;text-align:center;background:transparent!important;border:0!important;border-bottom:1px dashed #a6a296!important;border-radius:0!important;color:#20242a!important;font-size:19px!important;font-weight:850;letter-spacing:.04em;padding:5px 3px!important}
+.receiptStoreName::placeholder{color:#777}
+.receiptPaperSub{font-size:10px;color:#68665f;margin-top:7px}
+.receiptDash{border-top:1px dashed #8e8a7f;margin:8px 0}
+.receiptProduct{padding:8px 0 9px;border-bottom:1px dashed #c5c0b4}
+.receiptProductNameRow{display:flex;align-items:center;gap:5px;min-width:0}
+.receiptProductName{flex:1;min-width:0;background:transparent!important;border:0!important;border-bottom:1px solid #c8c3b8!important;border-radius:0!important;color:#20242a!important;font-size:14px!important;font-weight:800;padding:4px 2px!important}
+.receiptVariant{font:700 9px Arial,sans-serif;color:#7a6244;background:#e8dfcb;border-radius:5px;padding:3px 5px;white-space:nowrap}
+.receiptRemoveLine{background:transparent!important;border:0!important;color:#a14d4d!important;font-size:20px!important;padding:2px 6px!important}
+.receiptProductDetails{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.9fr);gap:6px;align-items:end;margin-top:6px}
+.receiptQtyControls{display:flex;align-items:center;gap:2px;min-width:0}
+.receiptQtyControls button{width:25px;height:32px;padding:0!important;background:#e5e0d4!important;color:#30343a!important;border-radius:6px!important;font-size:17px!important}
+.receiptQtyControls input{width:42px;min-width:0;text-align:center;padding:6px 2px!important;background:#fffdf7!important;border:1px solid #cbc6ba!important;border-radius:6px!important;color:#20242a!important;font-size:12px!important}
+.receiptQtyControls select{width:47px;min-width:0;padding:6px 1px!important;background:#fffdf7!important;border:1px solid #cbc6ba!important;border-radius:6px!important;color:#20242a!important;font-size:11px!important}
+.receiptPriceField,.receiptSumField{display:flex;flex-direction:column;gap:3px;color:#68665f!important;font:9px Arial,sans-serif!important;min-width:0}
+.receiptPriceField input,.receiptSumField input{width:100%;min-width:0;padding:7px 4px!important;border:1px solid #cbc6ba!important;border-radius:6px!important;background:#fffdf7!important;color:#20242a!important;text-align:right;font:700 12px ui-monospace,monospace!important}
+.receiptSumField input{font-size:13px!important;font-weight:850!important}
+.receiptEstimateLabel{min-height:12px;text-align:right;color:#a56a13;font:700 9px Arial,sans-serif;margin-top:4px}
+.receiptEstimateLabel:empty{display:none}
+.receiptEstimateLabel span{background:#f8e5bb;border-radius:4px;padding:2px 5px}
+.receiptTotalEdit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0 5px;font-weight:900;font-size:15px}
+.receiptTotalEdit input{width:145px;text-align:right;padding:8px!important;border:1px solid #aaa395!important;border-radius:6px!important;background:#fffdf7!important;color:#20242a!important;font:900 19px ui-monospace,monospace!important}
+.receiptTotalEdit input:disabled{opacity:1;border-color:transparent!important;background:transparent!important}
+.receiptEstimateSummary{font:10px Arial,sans-serif;color:#9b6410;text-align:right;padding:3px 0}
+.receiptPaperActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.receiptPaperActions button{flex:1;min-width:95px;font-size:12px!important;padding:9px 7px!important}
+.dangerReceipt{background:#5b2933!important;border:1px solid #88424e!important;color:#ffdce0!important}
+.receipt-row-removed{display:none!important}
+.receiptHistoryRow,.receiptReportStore{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid #2a3c50;color:#dcecff}
+.receiptHistoryRow{cursor:pointer}
+.receiptHistoryRow small{display:block;color:#91a5ba;margin-top:4px}
+.receiptReportFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.receiptNoData{padding:20px 4px;text-align:center;color:#91a2b6;font-size:13px}
+.receiptToolbar{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 12px}
+.receiptToolbar button{padding:8px 10px!important;font-size:12px!important}
+.receiptReportSummary{display:flex;justify-content:space-between;align-items:center;padding:13px;margin:12px 0;border:1px solid #42627e;border-radius:13px;background:linear-gradient(135deg,#18334a,#17283a);color:#eaf4ff}
+.receiptReportSummary b{font-size:22px;color:#9bd2ff}
+@media(max-width:370px){.receiptPaper{padding:14px 9px}.receiptProductDetails{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.9fr);gap:4px}.receiptQtyControls input{width:34px}.receiptQtyControls select{width:42px}.receiptQtyControls button{width:22px}.receiptPriceField input,.receiptSumField input{font-size:11px!important}}
+
 </style>
 <script src="./Sortable.min.js"></script>
 </head>
