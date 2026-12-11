@@ -227,7 +227,7 @@ function refreshReceiptEstimatePreview(){
  rows.forEach(x=>{if(x.totalRaw!=="")known+=Math.max(0,parseDecimal(x.totalRaw));else unknown.push(x)});
  const remaining=target===null?0:Math.max(0,Math.round((target-known)*100)/100),per=unknown.length?Math.floor(remaining/unknown.length*100)/100:0;
  let distributed=0;
- unknown.forEach((x,i)=>{const estimate=i===unknown.length-1?Math.round((remaining-distributed)*100)/100:per;distributed+=estimate;const label=root.querySelector('[data-r-estimate="'+x.index+'"]');if(label)label.innerHTML=target!==null&&remaining>0?'<span>≈ '+formatMoney(estimate)+' · предполагаемая цена</span>':""});
+ unknown.forEach((x,i)=>{const estimate=i===unknown.length-1?Math.round((remaining-distributed)*100)/100:per;distributed+=estimate;const label=root.querySelector('[data-r-estimate="'+x.index+'"]');if(label){const unitCost=x.qty>0?estimate/x.qty:0;label.innerHTML=target!==null&&remaining>0?'<span>≈ '+formatMoney(estimate)+' · '+formatMoney(unitCost)+' за '+esc(x.unit)+' · предполагаемая цена</span>':""}});
  const summary=$("receiptEstimateSummary");
  if(summary){if(unknown.length&&target!==null){summary.textContent=remaining>0?"Остаток "+formatMoney(remaining)+" распределён поровну между "+unknown.length+" позициями.":"Общая сумма меньше уже указанных цен.";summary.style.display="block"}else{summary.textContent="";summary.style.display="none"}}
 }
