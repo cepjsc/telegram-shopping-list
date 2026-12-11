@@ -40,7 +40,7 @@ function createPurchaseLine(lineData={},isFirst=false){
  const unit=document.createElement("select");unit.className="purchaseLineUnit";purchaseUnitOptions().forEach(u=>unit.add(new Option(u,u)));unit.value=purchaseUnitOptions().includes(lineData.unit||item.unit)?(lineData.unit||item.unit):item.unit;
  makeField("Цена за",base);makeField("Единица",unit);
  const total=document.createElement("div");total.className="purchaseLineTotal";total.textContent="Без цены";line.append(head,grid,total);$("purchaseLines").appendChild(line);
- line._fields={name,qty,price,base,unit,total};refreshPurchaseLine(line,lineData.priceBase,false);
+ line._fields={name,qty,price,base,unit,total};refreshPurchaseLine(line,lineData.priceBase,false);if(lineData.estimated){price.placeholder="Проверь цену";price.title="Предполагаемая цена из чека — проверь её при покупке";price.style.borderColor="#d99a32";price.style.background="linear-gradient(145deg,#3b2b13,#1c2631)"}
  const update=()=>updatePurchasePreview();[qty,price,base].forEach(el=>el.addEventListener("input",update));price.addEventListener("input",()=>{price.title="";price.placeholder="Введи цену";price.style.borderColor="";price.style.background=""});base.addEventListener("change",update);
  let previousKind=unitKind(unit.value);unit.addEventListener("change",()=>{const nextKind=unitKind(unit.value),selectedBase=nextKind===previousKind?Number(line._fields.base.value):priceBaseOptions(nextKind)[0].value;previousKind=nextKind;refreshPurchaseLine(line,selectedBase,true)});
  name.addEventListener("change",()=>refreshPurchaseLine(line,null,true));
