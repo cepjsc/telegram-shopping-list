@@ -1,7 +1,7 @@
 {
-  "version": "1.10.18",
+  "version": "1.10.19",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "В чеке добавлены полноценные выпадающие списки магазинов и товаров с поиском по всем вариантам.",
+  "releaseNotes": "После отметки товара как купленного поиск автоматически очищается, фокус остаётся в поле для следующего товара.",
   "files": {
     "index.html": {
       "sha256": "ffcc7c29ba10c514fadc9d2f9d5ca2673d2a8d7be64ea2ed33da5bacad50478f",
@@ -16,7 +16,7 @@
       "size": 3519
     },
     "sw.js": {
-      "sha256": "63822a880a5cfc78da7a7640439a49ae288b739cdfba743b89574bf812ccf8b0",
+      "sha256": "410914e46804b2b0d4c1f6674d31f2b4f12c0d9ae50d14841a6864f8fa458445",
       "size": 2320
     },
     "js/app-core.js": {
@@ -36,8 +36,8 @@
       "size": 6920
     },
     "js/app-items.js": {
-      "sha256": "047020c842ef9eaf63651279c5dac31edcde61f93f822749f430376cd80fc1ca",
-      "size": 5095
+      "sha256": "9175b2b3f2cf27ecdd2c3ea15140169aa860d5da0a810857748852b859b3e4e7",
+      "size": 5263
     },
     "js/app-purchase.js": {
       "sha256": "c09abe3de97372f1a836359a6636d46be228c00c9019d82d3876b43c0baf2b32",
