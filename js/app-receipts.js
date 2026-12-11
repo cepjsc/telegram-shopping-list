@@ -152,7 +152,7 @@ function receiptNormalizePurchase(item){const p=item.purchase||(item.purchase={}
 function receiptGetItems(){const list=currentList();if(!list)return [];if(receiptEditingTarget?.type==="receipt")return list.receipts.find(r=>r.id===receiptEditingTarget.id)?.items||[];return pendingReceiptItems(list)}
 function receiptBuildRows(items){
  const rows=[];
- items.forEach((item,itemIndex)=>{const p=receiptNormalizePurchase(item);p.lines.forEach((line,lineIndex)=>rows.push({item,itemIndex,line,lineIndex,name:item.name||"",itemId:item.itemId||item.id||null,shopId:p.shopId??item.shopId??null}))});
+ items.forEach((item,itemIndex)=>{const p=receiptNormalizePurchase(item);p.lines.forEach((line,lineIndex)=>rows.push({item,itemIndex,line,lineIndex,name:item.name||"",itemId:item.sourceItemId||item.itemId||item.id||null,shopId:p.shopId??item.shopId??null}))});
  const counts=new Map(),seen=new Map();
  rows.forEach(row=>{const key=(row.name||"").trim().toLocaleLowerCase()+"|"+String(row.line.unit||"шт").toLocaleLowerCase();counts.set(key,(counts.get(key)||0)+1)});
  rows.forEach(row=>{const key=(row.name||"").trim().toLocaleLowerCase()+"|"+String(row.line.unit||"шт").toLocaleLowerCase();const n=(seen.get(key)||0)+1;seen.set(key,n);row.variantCount=counts.get(key)||1;row.variantNumber=n});
@@ -260,10 +260,10 @@ function receiptApplyEdits(){
  grouped.forEach((group,item)=>{
   const active=group.lines;if(!active.length)return;
   const names=[...new Set(active.map(x=>x.name).filter(Boolean))],newName=names[0]||item.name;
-  const sourceId=item.itemId||item.id,source=[...list.todo,...list.done].find(x=>x.id===sourceId);
+  const sourceId=item.sourceItemId||item.itemId||item.id,source=[...list.todo,...list.done].find(x=>x.id===sourceId);
   const catalogMatch=[...list.todo,...list.done].find(x=>x.name.trim().toLocaleLowerCase()===newName.trim().toLocaleLowerCase());
   if(source&&newName&&newName!==item.name&&!catalogMatch){source.name=newName;item.name=newName}
-  else if(catalogMatch){item.itemId=catalogMatch.id;item.name=catalogMatch.name}
+  else if(catalogMatch){item.catalogItemId=catalogMatch.id;item.name=catalogMatch.name}
   else if(newName)item.name=newName;
   const p=group.p;p.lines=active.map(x=>x.saved);p.shopId=shopId;p.hasPrice=p.lines.some(x=>x.hasPrice);p.total=p.lines.filter(x=>x.hasPrice).reduce((s,x)=>s+(Number(x.total)||0),0);p.total=p.hasPrice?Math.round(p.total*100)/100:null;p.actualAmount=p.lines.reduce((s,x)=>s+(Number(x.amount)||0),0);p.actualUnit=p.lines.length===1?p.lines[0].unit:p.lines.map(x=>x.unit).join(" / ");
   item.shopId=shopId;
