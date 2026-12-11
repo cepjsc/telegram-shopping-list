@@ -177,18 +177,18 @@ function renderEditableReceipt(list,root,receipt){
  const storedTotal=pending?Number(list.currentReceiptTotal)||0:Number(receipt.total)||0;
  const known=rows.reduce((s,r)=>s+(r.line.hasPrice?Number(r.line.total)||0:0),0);
  const totalValue=storedTotal>0?storedTotal:known;
- const shopValue=receipt?.shopName||receiptSelectedShop(list,rows);
+ const shopValue=receipt?.shopName||list.currentReceiptShopName||receiptSelectedShop(list,rows);
  receiptEditContext={pending,receipt,items,rows,shopName:shopValue,total:totalValue};
  receiptEditingTarget=receipt?{type:"receipt",id:receipt.id}:{type:"pending"};
  let html='<div class="receiptPaper"><div class="receiptStoreHead"><input class="receiptStoreName" id="receiptStoreName" list="receiptShopCatalog" placeholder="Название магазина" value="'+esc(shopValue)+'"><div class="receiptPaperSub">'+(receipt?'ЧЕК № '+esc(receipt.number||"—")+' · ':'')+esc(new Date(receipt?.createdAt||Date.now()).toLocaleString())+'</div></div>'+receiptBuildProductOptions(list)+'<datalist id="receiptShopCatalog">'+list.shops.map(s=>'<option value="'+esc(s.name)+'"></option>').join("")+'</datalist><div class="receiptDash"></div>';
  if(!rows.length)html+='<div class="receiptNoData">Пока нет покупок.</div>';
  rows.forEach((row,index)=>{
   const line=row.line,unit=line.unit||"шт",qty=Number(line.amount)||1,amount=line.hasPrice&&Number(line.total)>=0?Number(line.total):null;
-  const unitPrice=amount!==null&&qty>0?amount/qty:(line.estimated&&Number(line.pricePerBase)>0?Number(line.pricePerBase):"");
+  const unitPrice=amount!==null&&qty>0?amount/qty:"";
   const variant=row.variantCount>1&&row.variantNumber>1?'<span class="receiptVariant">Вариант '+row.variantNumber+'</span>':"";
   html+='<div class="receiptProduct" data-receipt-row="'+index+'"><div class="receiptProductNameRow"><input class="receiptProductName" list="receiptProductCatalog" data-r-name="'+index+'" value="'+esc(row.name)+'" placeholder="Название товара">'+variant+'<button class="receiptRemoveLine" type="button" title="Удалить позицию" onclick="removeReceiptLine('+index+')">×</button></div><div class="receiptProductDetails"><div class="receiptQtyControls"><button type="button" onclick="adjustReceiptQty('+index+',-1)">−</button><input type="number" min="0.001" step="0.1" inputmode="decimal" data-r-qty="'+index+'" value="'+esc(qty)+'"><button type="button" onclick="adjustReceiptQty('+index+',1)">+</button><select data-r-unit="'+index+'">'+purchaseUnitOptions().map(u=>'<option value="'+u+'" '+(u===unit?'selected':'')+'>'+u+'</option>').join("")+'</select></div><label class="receiptPriceField">Цена за 1 '+esc(unit)+'<input type="number" min="0" step="0.01" inputmode="decimal" data-r-price="'+index+'" value="'+esc(unitPrice)+'" placeholder="—"></label><label class="receiptSumField">Сумма, ₽<input type="number" min="0" step="0.01" inputmode="decimal" data-r-total="'+index+'" value="'+(amount===null?"":esc(amount))+'" placeholder="—"></label></div><div class="receiptEstimateLabel" data-r-estimate="'+index+'">'+(line.estimated?'<span>Предполагаемая цена</span>':"")+'</div></div>';
  });
- const canEstimate=rows.some(r=>!r.line.hasPrice);
+ const canEstimate=rows.some(r=>!r.line.hasPrice||r.line.estimated);
  html+='<div class="receiptDash"></div><div class="receiptTotalEdit"><span>ИТОГО</span><input id="receiptGrandTotal" type="number" min="0" step="0.01" inputmode="decimal" value="'+(totalValue>0?esc(totalValue):"")+'" '+(canEstimate?'':'disabled')+' placeholder="0,00 ₽"></div><div id="receiptEstimateSummary" class="receiptEstimateSummary"></div><div class="receiptPaperActions"><button class="secondary" onclick="saveReceiptWorkspace()">Сохранить</button>'+(pending?'<button class="primary" onclick="createReceipt()">Сформировать чек</button>':'<button class="secondary" onclick="setReceiptView(\'history\')">К архиву</button><button class="dangerReceipt" onclick="deleteReceipt(\''+esc(receipt.id)+'\')">Удалить чек</button>')+'</div></div>';
  root.innerHTML=html;
  receiptAttachLiveHandlers();
@@ -205,7 +205,7 @@ function receiptAttachLiveHandlers(){
   if(changed==="price"&&price!==null&&qtyEl?.value!=="")totalEl.value=(q*price).toFixed(2);
   if(changed==="total"&&sum!==null&&q>0)priceEl.value=(sum/q).toFixed(2);
   if(changed==="qty"&&price!==null)totalEl.value=(q*price).toFixed(2);
-  if(changed==="unit"&&sum!==null&&q>0)priceEl.value=(sum/q).toFixed(2);
+  if(changed==="unit"&&sum!==null&&q>0)priceEl.value=(sum/q).toFixed(2);if(changed==="unit")refreshReceiptVariantBadges();
   refreshReceiptEstimatePreview();
  };
  ctx.rows.forEach((row,i)=>{
@@ -270,7 +270,7 @@ function receiptApplyEdits(){
  // Drop purchase groups with all their lines removed.
  ctx.items.splice(0,ctx.items.length,...Array.from(grouped.entries()).filter(([item,g])=>g.lines.length).map(([item])=>item));
  const actualTotal=rows.reduce((s,x)=>s+(x.totalRaw!==""?Math.max(0,parseDecimal(x.totalRaw)):0),0);
- if(ctx.pending){list.currentReceiptTotal=target!==null?target:actualTotal}
+ if(ctx.pending){list.currentReceiptTotal=target!==null?target:actualTotal;list.currentReceiptShopName=shopName}
  else if(ctx.receipt){ctx.receipt.shopName=shopName;ctx.receipt.shopId=shopId;ctx.receipt.total=target!==null?target:actualTotal;ctx.receipt.editedAt=now}
  if(ctx.pending){ctx.shopName=shopName;ctx.total=target!==null?target:actualTotal}
  saveData();return true;
@@ -301,8 +301,8 @@ function createReceipt(){
  const list=currentList();if(!list||!list.costEnabled)return;const covered=pendingReceiptItems(list);
  if(!covered.length){alert("В текущем списке пока нет новых покупок для чека.");return}
  receiptApplyEdits();
- const r={id:uid(),number:(list.receipts||[]).length+1,createdAt:new Date().toISOString(),shopName:$("receiptStoreName")?.value?.trim()||"",shopId:receiptEditContext?.receipt?.shopId||null,total:Number(list.currentReceiptTotal)||0,items:aggregateReceiptItems(covered)};
+ const firstShopId=covered[0]?.purchase?.shopId??covered[0]?.shopId??null;const r={id:uid(),number:(list.receipts||[]).length+1,createdAt:new Date().toISOString(),shopName:$("receiptStoreName")?.value?.trim()||"",shopId:firstShopId,total:Number(list.currentReceiptTotal)||0,items:aggregateReceiptItems(covered)};
  // Preserve any manually edited line totals, names, and estimated flags in the snapshot.
- if(!Array.isArray(list.receipts))list.receipts=[];list.receipts.push(r);list.currentPurchases=[];list.currentReceiptTotal=0;list.counterPurchasedIds=[];list.counterTotal=list.todo.length;
+ if(!Array.isArray(list.receipts))list.receipts=[];list.receipts.push(r);list.currentPurchases=[];list.currentReceiptTotal=0;list.currentReceiptShopName="";list.counterPurchasedIds=[];list.counterTotal=list.todo.length;
  saveData();render();receiptEnsureTabs();receiptViewMode="current";renderEditableReceipt(list,$("expenseReportBody"),r);$("expenseReportModal").style.display="flex";
 }
