@@ -1,11 +1,11 @@
 {
-  "version": "1.10.17",
+  "version": "1.10.18",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Исправлен пересчёт итога чека при изменении цен; удаление цены позволяет указать общий итог и распределить примерные цены.",
+  "releaseNotes": "В чеке добавлены полноценные выпадающие списки магазинов и товаров с поиском по всем вариантам.",
   "files": {
     "index.html": {
-      "sha256": "8c43acfe8c9c8f5447982843b28a3bfe434e591a8a67d275d34517746189e4b3",
-      "size": 38484
+      "sha256": "ffcc7c29ba10c514fadc9d2f9d5ca2673d2a8d7be64ea2ed33da5bacad50478f",
+      "size": 39301
     },
     "Sortable.min.js": {
       "sha256": "e44c4b15c3d80e7a9c345effccfd88cad7e67b83857032615f97b4296251a848",
@@ -16,8 +16,8 @@
       "size": 3519
     },
     "sw.js": {
-      "sha256": "d5e57b7858eca357bb6b5fb01a0630860fb88f50064584d15f15332bfcf3181f",
-      "size": 2319
+      "sha256": "63822a880a5cfc78da7a7640439a49ae288b739cdfba743b89574bf812ccf8b0",
+      "size": 2320
     },
     "js/app-core.js": {
       "sha256": "b2a49d880a8e55620d9e2ffdca9cc34c251b4c48071aea27f37920ab7d070034",
@@ -44,8 +44,8 @@
       "size": 12008
     },
     "js/app-receipts.js": {
-      "sha256": "fb4342dd9470003c53c358fdc39800cd63a9927223c1356aaf4ec483c854c2cb",
-      "size": 33270
+      "sha256": "2f9c9a9e756482bfc85f76271c614b3451e8dd682867bf8b744a1cdbd288231d",
+      "size": 34755
     },
     "js/app-navigation.js": {
       "sha256": "14b7bc2b496dde136dc148c755a831e20b40801de51dce6c828ee4f862940db7",
