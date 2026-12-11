@@ -190,7 +190,7 @@ function renderEditableReceipt(list,root,receipt){
   html+='<div class="receiptProduct" data-receipt-row="'+index+'"><div class="receiptProductNameRow"><input class="receiptProductName" list="receiptProductCatalog" data-r-name="'+index+'" value="'+esc(row.name)+'" placeholder="Название товара">'+variant+'<button class="receiptRemoveLine" type="button" title="Удалить позицию" onclick="removeReceiptLine('+index+')">×</button></div><div class="receiptProductDetails"><div class="receiptQtyControls"><button type="button" onclick="adjustReceiptQty('+index+',-1)">−</button><input type="number" min="0.001" step="0.1" inputmode="decimal" data-r-qty="'+index+'" value="'+esc(qty)+'"><button type="button" onclick="adjustReceiptQty('+index+',1)">+</button><select data-r-unit="'+index+'">'+purchaseUnitOptions().map(u=>'<option value="'+u+'" '+(u===unit?'selected':'')+'>'+u+'</option>').join("")+'</select></div><label class="receiptPriceField">Цена за 1 '+esc(unit)+'<input type="number" min="0" step="0.01" inputmode="decimal" data-r-price="'+index+'" value="'+esc(unitPrice)+'" placeholder="—"></label><label class="receiptSumField">Сумма, ₽<input type="number" min="0" step="0.01" inputmode="decimal" data-r-total="'+index+'" value="'+(amount===null?"":esc(amount))+'" placeholder="—"></label></div><div class="receiptEstimateLabel" data-r-estimate="'+index+'">'+(line.estimated?'<span>Предполагаемая цена</span>':"")+'</div></div>';
  });
  const canEstimate=rows.some(r=>!r.line.hasPrice||r.line.estimated);
- html+='<div class="receiptDash"></div><div class="receiptTotalEdit"><span>ИТОГО</span><input id="receiptGrandTotal" type="number" min="0" step="0.01" inputmode="decimal" value="'+(totalValue>0?esc(totalValue):"")+'" '+(canEstimate?'':'disabled')+' placeholder="0,00 ₽"></div><div id="receiptEstimateSummary" class="receiptEstimateSummary"></div><div class="receiptPaperActions"><button class="secondary" onclick="saveReceiptWorkspace()">Сохранить</button>'+(pending?'<button class="primary" onclick="createReceipt()">Сформировать чек</button>':'<button class="secondary" onclick="setReceiptView(\'history\')">К архиву</button><button class="dangerReceipt" onclick="deleteReceipt(\''+esc(receipt.id)+'\')">Удалить чек</button>')+'</div></div>';
+ html+='<div class="receiptDash"></div><div class="receiptTotalEdit"><span>ИТОГО</span><input id="receiptGrandTotal" type="number" min="0" step="0.01" inputmode="decimal" value="'+(totalValue>0?esc(totalValue):"")+'" placeholder="0,00 ₽"></div><div id="receiptEstimateSummary" class="receiptEstimateSummary"></div><div class="receiptPaperActions"><button class="secondary" onclick="saveReceiptWorkspace()">Сохранить</button>'+(pending?'<button class="primary" onclick="createReceipt()">Сформировать чек</button>':'<button class="secondary" onclick="setReceiptView(\'history\')">К архиву</button><button class="dangerReceipt" onclick="deleteReceipt(\''+esc(receipt.id)+'\')">Удалить чек</button>')+'</div></div>';
  root.innerHTML=html;
  receiptAttachLiveHandlers();
 }
@@ -202,11 +202,25 @@ function receiptAttachLiveHandlers(){
  const root=$("expenseReportBody"),ctx=receiptEditContext;if(!ctx)return;
  const sync=(changed,index)=>{
   const qtyEl=root.querySelector('[data-r-qty="'+index+'"]'),priceEl=root.querySelector('[data-r-price="'+index+'"]'),totalEl=root.querySelector('[data-r-total="'+index+'"]');
-  const q=Math.max(0,parseDecimal(qtyEl?.value)),price=priceEl?.value===""?null:parseDecimal(priceEl?.value),sum=totalEl?.value===""?null:parseDecimal(totalEl?.value);
-  if(changed==="price"&&price!==null&&qtyEl?.value!=="")totalEl.value=(q*price).toFixed(2);
-  if(changed==="total"&&sum!==null&&q>0)priceEl.value=(sum/q).toFixed(2);
-  if(changed==="qty"&&price!==null)totalEl.value=(q*price).toFixed(2);
-  if(changed==="unit"&&sum!==null&&q>0)priceEl.value=(sum/q).toFixed(2);if(changed==="unit")refreshReceiptVariantBadges();
+  const q=Math.max(0,parseDecimal(qtyEl?.value)),priceRaw=String(priceEl?.value??"").trim(),sumRaw=String(totalEl?.value??"").trim();
+  if(changed==="price"){
+   if(priceRaw==="")totalEl.value="";
+   else if(qtyEl?.value!==""&&q>0)totalEl.value=(q*parseDecimal(priceRaw)).toFixed(2);
+  }else if(changed==="total"){
+   if(sumRaw==="")priceEl.value="";
+   else if(q>0)priceEl.value=(parseDecimal(sumRaw)/q).toFixed(2);
+  }else if(changed==="qty"){
+   if(priceRaw!=="")totalEl.value=(q*parseDecimal(priceRaw)).toFixed(2);
+   else if(sumRaw!==""&&q>0)priceEl.value=(parseDecimal(sumRaw)/q).toFixed(2);
+  }else if(changed==="unit"){
+   if(sumRaw!==""&&q>0)priceEl.value=(parseDecimal(sumRaw)/q).toFixed(2);
+   refreshReceiptVariantBadges();
+  }
+  const liveRows=receiptReadDomRows(),hasUnknown=liveRows.some(x=>x.totalRaw==="");
+  if(!hasUnknown){
+   const sum=liveRows.reduce((v,x)=>v+Math.max(0,parseDecimal(x.totalRaw)),0);
+   const grand=$("receiptGrandTotal");if(grand)grand.value=sum.toFixed(2);
+  }
   refreshReceiptEstimatePreview();
  };
  ctx.rows.forEach((row,i)=>{
