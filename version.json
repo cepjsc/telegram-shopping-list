@@ -1,7 +1,7 @@
 {
-  "version": "1.10.19",
+  "version": "1.10.20",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "После отметки товара как купленного поиск автоматически очищается, фокус остаётся в поле для следующего товара.",
+  "releaseNotes": "Поиск очищается после любого перемещения товара между «Нужно купить» и «Куплено», фокус остаётся в поле поиска.",
   "files": {
     "index.html": {
       "sha256": "ffcc7c29ba10c514fadc9d2f9d5ca2673d2a8d7be64ea2ed33da5bacad50478f",
@@ -16,7 +16,7 @@
       "size": 3519
     },
     "sw.js": {
-      "sha256": "410914e46804b2b0d4c1f6674d31f2b4f12c0d9ae50d14841a6864f8fa458445",
+      "sha256": "54a9b3407767d0b9eaac703ec0cc29ba934f4bc5fe14679cc9d8bca3670b9d86",
       "size": 2320
     },
     "js/app-core.js": {
@@ -36,8 +36,8 @@
       "size": 6920
     },
     "js/app-items.js": {
-      "sha256": "9175b2b3f2cf27ecdd2c3ea15140169aa860d5da0a810857748852b859b3e4e7",
-      "size": 5263
+      "sha256": "76b8e5fd47a8ee325d16f804f7e7445b9980bbb4545dc0f9cda60c952ad1572a",
+      "size": 5224
     },
     "js/app-purchase.js": {
       "sha256": "c09abe3de97372f1a836359a6636d46be228c00c9019d82d3876b43c0baf2b32",
