@@ -4,7 +4,7 @@ function unitKind(unit){if(unit==="кг"||unit==="г")return "mass";if(unit==="�
 function unitFactor(unit){if(unit==="кг"||unit==="л")return 1000;return 1}
 function priceBaseOptions(kind){if(kind==="mass")return [{value:1000,label:"кг"},{value:1,label:"г"}];if(kind==="volume")return [{value:1000,label:"л"},{value:1,label:"мл"}];return [{value:1,label:"шт"},{value:1,label:"уп"},{value:1,label:"пач"}]}
 function canonicalAmount(amount,unit){return Number(amount)*unitFactor(unit)}
-function compatibleUnits(a,b){return unitKind(a)===unitKind(b)}
+function compatibleUnits(a,b){const kind=unitKind(a);return (kind==="mass"||kind==="volume")?kind===unitKind(b):a===b}
 function getPurchaseTotal(price,baseAmount,baseUnit,amount,unit){if(!(price>=0)||!(baseAmount>0)||!(amount>=0)||!compatibleUnits(unit,baseUnit))return 0;return price*canonicalAmount(amount,unit)/canonicalAmount(baseAmount,baseUnit)}
 
 function priceHistoryKey(name,shopId,componentName=""){return String(name||"").trim().toLocaleLowerCase()+"|"+(shopId||"")+"|"+String(componentName||"").trim().toLocaleLowerCase()}
