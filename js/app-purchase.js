@@ -22,7 +22,7 @@ function refreshPurchaseLine(line,preferredBase,loadHistory=false){
  if(loadHistory){
   f.price.value="";
   const h=findPriceHistory(currentList(),item,f.name.value.trim(),$("purchaseShopSelect").value||null,f.unit.value);
-  if(h){f.price.value=h.pricePerBase;f.base.value=String(h.priceBaseAmount??1);f.baseUnit.value=h.priceBaseUnit||f.unit.value;f.price.placeholder=h.estimated?"Проверь цену":"Введи цену";f.price.title=h.estimated?"Предполагаемая цена из чека — проверь её при покупке":"";f.price.style.borderColor=h.estimated?"#d99a32":"";f.price.style.background=h.estimated?"linear-gradient(145deg,#3b2b13,#1c2631)":""}
+  if(h){f.price.value=h.pricePerBase;f.base.value=String(h.priceBaseAmount??(h.priceBase?Number(h.priceBase)/unitFactor(h.priceBaseUnit||f.unit.value):1));f.baseUnit.value=h.priceBaseUnit||f.unit.value;f.price.placeholder=h.estimated?"Проверь цену":"Введи цену";f.price.title=h.estimated?"Предполагаемая цена из чека — проверь её при покупке":"";f.price.style.borderColor=h.estimated?"#d99a32":"";f.price.style.background=h.estimated?"linear-gradient(145deg,#3b2b13,#1c2631)":""}
  }
  updatePurchasePreview();
 }
