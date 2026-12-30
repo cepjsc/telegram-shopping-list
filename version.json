@@ -1,10 +1,10 @@
 {
-  "version": "1.10.20",
+  "version": "1.10.21",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Поиск очищается после любого перемещения товара между «Нужно купить» и «Куплено», фокус остаётся в поле поиска.",
+  "releaseNotes": "Добавлен ручной ввод количества, за которое указана цена, с автоматическим пересчётом г/кг и мл/л.",
   "files": {
     "index.html": {
-      "sha256": "ffcc7c29ba10c514fadc9d2f9d5ca2673d2a8d7be64ea2ed33da5bacad50478f",
+      "sha256": "9cf40d6dc9d879ff79969f039603441e6f9037cd3403dc478365f938bbcc026b",
       "size": 39301
     },
     "Sortable.min.js": {
@@ -16,7 +16,7 @@
       "size": 3519
     },
     "sw.js": {
-      "sha256": "c968d32835bbcddecf6b1eb8562750ef988470036d25a29471e60669e9744e47",
+      "sha256": "eddf2284904be3ac212c5107953742ab746b01bb740caa6d2447210f761217ce",
       "size": 2320
     },
     "js/app-core.js": {
@@ -40,12 +40,12 @@
       "size": 5224
     },
     "js/app-purchase.js": {
-      "sha256": "c09abe3de97372f1a836359a6636d46be228c00c9019d82d3876b43c0baf2b32",
-      "size": 12008
+      "sha256": "5e31655ef5d9cf511f63e558890d909a1999714b2b8586c7710fa09263e8156e",
+      "size": 12738
     },
     "js/app-receipts.js": {
-      "sha256": "2f9c9a9e756482bfc85f76271c614b3451e8dd682867bf8b744a1cdbd288231d",
-      "size": 34755
+      "sha256": "ed798d0a417da86bdd7b57bf044cc2675b7922b7acbcce35acfff11a96d5fb5f",
+      "size": 35194
     },
     "js/app-navigation.js": {
       "sha256": "14b7bc2b496dde136dc148c755a831e20b40801de51dce6c828ee4f862940db7",
