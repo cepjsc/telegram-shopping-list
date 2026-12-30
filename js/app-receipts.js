@@ -286,7 +286,8 @@ function receiptApplyEdits(){
   const finalPrice=finalSum!==null&&qty>0?finalSum/qty:price;
   const hasPrice=finalPrice!==null&&finalPrice>=0&&qty>0&&((sum!==null)||estimated||price!==null);
   const base=receiptUnitBase(unit),factor=receiptUnitFactor(unit);
-  const saved={...line,amount:qty,unit,hasPrice,total:hasPrice?Math.round((finalSum!==null?finalSum:qty*finalPrice)*100)/100:null,pricePerBase:hasPrice?finalPrice*base/factor:null,priceBase:base,priceBaseLabel:receiptBaseLabel(unit),estimated:hasPrice&&estimated,componentName:line.componentName||""};
+  const unchanged=hasPrice&&line.hasPrice&&Math.abs(Number(line.total||0)-Number(finalSum??line.total??0))<0.005&&Math.abs(Number(line.amount||0)-qty)<0.000001&&String(line.unit||"шт")===unit;
+  const saved={...line,amount:qty,unit,hasPrice,total:hasPrice?Math.round((finalSum!==null?finalSum:qty*finalPrice)*100)/100:null,pricePerBase:hasPrice?(unchanged?line.pricePerBase:finalPrice*base/factor):null,priceBase:hasPrice?(unchanged?line.priceBase:base):null,priceBaseAmount:hasPrice?(unchanged?line.priceBaseAmount:1):null,priceBaseUnit:hasPrice?(unchanged?line.priceBaseUnit:unit):null,priceBaseLabel:hasPrice?(unchanged?line.priceBaseLabel:receiptBaseLabel(unit)):"",estimated:hasPrice&&estimated,componentName:line.componentName||""};
   if(hasPrice){const productName=x.name||x.row.item.name;receiptHistorySave(list,productName,shopId,saved,now)}
   grouped.get(x.row.item).lines.push({saved,name:x.name,row:x.row});
  });
