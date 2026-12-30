@@ -9,7 +9,7 @@ function getPurchaseTotal(price,baseAmount,baseUnit,amount,unit){if(!(price>=0)|
 
 function priceHistoryKey(name,shopId,componentName=""){return String(name||"").trim().toLocaleLowerCase()+"|"+(shopId||"")+"|"+String(componentName||"").trim().toLocaleLowerCase()}
 function findPriceHistory(list,item,componentName="",shopId=item.shopId,unit=item.unit){
- const kind=unitKind(unit),history=(list.priceHistory||[]).filter(p=>p.name?.trim().toLocaleLowerCase()===(item.name||"").trim().toLocaleLowerCase()&&(p.shopId||null)===(shopId||null)&&p.kind===kind);
+ const kind=unitKind(unit),history=(list.priceHistory||[]).filter(p=>p.name?.trim().toLocaleLowerCase()===(item.name||"").trim().toLocaleLowerCase()&&(p.shopId||null)===(shopId||null)&&p.kind===kind&&((kind==="mass"||kind==="volume")||(p.priceBaseUnit||unit)===unit));
  if(componentName){const key=priceHistoryKey(item.name,shopId,componentName);return history.find(p=>priceHistoryKey(p.name,p.shopId,p.componentName||"")===key)||null}
  return history.sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||"")))[0]||null;
 }
