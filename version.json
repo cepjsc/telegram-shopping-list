@@ -1,10 +1,10 @@
 {
   "version": "1.10.21",
   "minimumAppVersion": "1.0.0",
-  "releaseNotes": "Добавлен ручной ввод количества, за которое указана цена, с автоматическим пересчётом г/кг и мл/л.",
+  "releaseNotes": "Ручной ввод количества, за которое указана цена, с автоматическим пересчётом г/кг и мл/л; история цен сохраняет базовое количество.",
   "files": {
     "index.html": {
-      "sha256": "9cf40d6dc9d879ff79969f039603441e6f9037cd3403dc478365f938bbcc026b",
+      "sha256": "aaac035d57471ca90ca2981fafa6dbd844501e584597f9064ecd2fcb705583cf",
       "size": 39301
     },
     "Sortable.min.js": {
@@ -16,7 +16,7 @@
       "size": 3519
     },
     "sw.js": {
-      "sha256": "eddf2284904be3ac212c5107953742ab746b01bb740caa6d2447210f761217ce",
+      "sha256": "d8681904575e53afed881c854c5ab48c0f78ca43e45b925b2e37f479a66709c9",
       "size": 2320
     },
     "js/app-core.js": {
@@ -40,12 +40,12 @@
       "size": 5224
     },
     "js/app-purchase.js": {
-      "sha256": "5e31655ef5d9cf511f63e558890d909a1999714b2b8586c7710fa09263e8156e",
-      "size": 12738
+      "sha256": "70de581eec8b7d5250dca43911ee6ceba6d94ff6c0e768b4429c2af2c0fd60e5",
+      "size": 12793
     },
     "js/app-receipts.js": {
-      "sha256": "ed798d0a417da86bdd7b57bf044cc2675b7922b7acbcce35acfff11a96d5fb5f",
-      "size": 35194
+      "sha256": "8457c00ad08a2332597758a469da8e2382ae30ab9bc27c4df06e2c84ed4303b7",
+      "size": 35450
     },
     "js/app-navigation.js": {
       "sha256": "14b7bc2b496dde136dc148c755a831e20b40801de51dce6c828ee4f862940db7",
